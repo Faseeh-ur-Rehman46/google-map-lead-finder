@@ -1,17 +1,1959 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to my Profile</title>
-</head>
-<body>
-    <form action="/action.php">
-        <input type="text" placeholder="username">
-        <input type="password" placeholder="password">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a0a2b">
+<title>Happy Birthday Jaan❤️</title>
 
-        <input type="radio" value="class XI" name="class">Class XI
-        <input type="radio" value="class XII" name="class">Class XII
-    </form>
+<!-- Tiny heart favicon (also avoids a favicon 404 in the console) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💗%3C/text%3E%3C/svg%3E">
+
+<!-- Fonts: Cormorant Garamond (headings + letter), DM Sans (body), Great Vibes (script name) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Sans:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+/* ==========================================================================
+   HOW THIS FILE IS ORGANISED
+   1. Design tokens (colours, fonts, easing)     7. Buttons
+   2. Reset & base                                8. Screen-specific styles (1 → 10)
+   3. Animated background                         9. Effects layer (particles, confetti)
+   4. Top bar (progress + music)                 10. Keyframes
+   5. Screens & transitions                      11. Reduced motion
+   6. Shared pieces (glass cards, cake, teddy)
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. DESIGN TOKENS
+   ========================================================================== */
+:root{
+    --plum-900:#2a0a2b;
+    --plum-700:#4a0f44;
+    --rose:#ff4f9a;
+    --rose-soft:#ff8cc2;
+    --rose-deep:#e11d74;
+    --blush:#ffe3f0;
+    --cream:#fff7fb;
+    --gold:#ffd9a0;
+    --wine:#7a2050;
+
+    --muted:rgba(255,255,255,.82);
+    --glass-border:rgba(255,255,255,.22);
+
+    --font-display:"Cormorant Garamond","Playfair Display",Georgia,serif;
+    --font-body:"DM Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+    --font-script:"Great Vibes","Segoe Script","Brush Script MT",cursive;
+
+    /* Motion: everything uses one of these three curves so it all feels related */
+    --ease-out:cubic-bezier(.22,1,.36,1);        /* soft landing */
+    --ease-io:cubic-bezier(.65,0,.35,1);          /* gentle both ends */
+    --spring:cubic-bezier(.34,1.56,.64,1);        /* small overshoot */
+}
+
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+html,body{height:100%}
+
+body{
+    overflow:hidden;
+    background:var(--plum-900);
+    color:#fff;
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
+}
+
+[hidden]{display:none!important}
+
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+[role="button"]{cursor:pointer;-webkit-user-select:none;user-select:none}
+
+:focus-visible{outline:2px solid #fff;outline-offset:4px}
+
+h1,h2{font-family:var(--font-display);text-wrap:balance}
+
+h1{
+    font-size:clamp(2.1rem,8.4vw,4.2rem);
+    font-weight:700;
+    line-height:1.08;
+    letter-spacing:-.01em;
+    text-shadow:0 2px 26px rgba(255,79,154,.5);
+}
+
+h2{
+    font-size:clamp(1.5rem,5.6vw,2.6rem);
+    font-weight:600;
+    line-height:1.15;
+    text-shadow:0 2px 20px rgba(255,79,154,.35);
+}
+
+p{
+    font-size:clamp(1rem,3.7vw,1.2rem);
+    line-height:1.6;
+    color:var(--muted);
+    text-wrap:balance;
+}
+
+
+/* ==========================================================================
+   3. ANIMATED BACKGROUND  (one fixed layer shared by every screen)
+   ========================================================================== */
+.bg-layer{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    overflow:hidden;
+    pointer-events:none;
+    background:
+        radial-gradient(120% 80% at 50% 0%,#6b1450 0%,transparent 60%),
+        linear-gradient(180deg,#2a0a2b 0%,#3d0d3d 55%,#5a1249 100%);
+}
+
+/* Soft glowing blobs. They drift slowly and also follow the mouse a little. */
+.blob{
+    position:absolute;
+    width:70vmax;
+    height:70vmax;
+    border-radius:50%;
+    will-change:transform;
+    translate:calc(var(--mx,0) * var(--k) * 1px) calc(var(--my,0) * var(--k) * 1px);
+    animation:drift 26s ease-in-out infinite alternate;
+}
+.blob.b1{left:-25vmax;top:-25vmax;--k:-26;opacity:.55;background:radial-gradient(circle,#ff4f9a 0%,rgba(255,79,154,0) 62%)}
+.blob.b2{right:-30vmax;bottom:-30vmax;--k:34;opacity:.4;background:radial-gradient(circle,#ff9a6b 0%,rgba(255,154,107,0) 62%);animation-duration:32s;animation-delay:-8s}
+.blob.b3{left:22vw;top:28vh;width:55vmax;height:55vmax;--k:-18;opacity:.32;background:radial-gradient(circle,#b23cff 0%,rgba(178,60,255,0) 62%);animation-duration:38s;animation-direction:alternate-reverse}
+
+/* Very fine film grain so the gradients feel less digital */
+.grain{
+    position:absolute;
+    inset:0;
+    opacity:.07;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Hearts that slowly rise, and little twinkling stars (both created in JS) */
+.floaty{
+    position:absolute;
+    bottom:-8vh;
+    left:var(--x);
+    font-size:var(--s);
+    color:rgba(255,160,205,var(--o));
+    animation:floatUp var(--d) linear infinite;
+    animation-delay:var(--dl);
+    will-change:transform;
+}
+
+.sparkle{
+    position:absolute;
+    left:var(--x);
+    top:var(--y);
+    font-size:var(--s);
+    color:#ffe9b8;
+    opacity:0;
+    animation:twinkle var(--d) ease-in-out infinite;
+    animation-delay:var(--dl);
+}
+
+
+/* ==========================================================================
+   4. TOP BAR  (replaces a navbar: progress through the surprise + music)
+   ========================================================================== */
+.topbar{
+    position:fixed;
+    top:calc(env(safe-area-inset-top,0px) + 12px);
+    left:50%;
+    translate:-50% 0;
+    z-index:20;
+    width:min(92%,480px);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 10px 8px 16px;
+    border-radius:999px;
+    background:rgba(255,255,255,.10);
+    border:1px solid var(--glass-border);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    backdrop-filter:blur(14px) saturate(140%);
+    box-shadow:0 8px 30px rgba(20,0,20,.25);
+    transition:opacity .8s var(--ease-out),transform .8s var(--ease-out),background .4s ease,box-shadow .4s ease;
+}
+
+/* Hidden on the very first screen, slides in once the surprise begins */
+body:not(.started) .topbar{opacity:0;transform:translateY(-26px);pointer-events:none}
+
+.topbar.scrolled{background:rgba(30,6,32,.55);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+
+.brand{font-size:1.05rem;line-height:1;animation:beat 1.6s ease-in-out infinite}
+
+.progress{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+
+.progress-fill{
+    display:block;
+    height:100%;
+    border-radius:inherit;
+    background:linear-gradient(90deg,#ff8cc2,#ffd9a0);
+    transform-origin:left center;
+    transform:scaleX(var(--p,0));
+    transition:transform .9s var(--ease-out);
+}
+
+.step{font-size:.78rem;font-weight:500;color:var(--muted);min-width:2.9rem;text-align:right;font-variant-numeric:tabular-nums}
+
+.icon-btn{
+    position:relative;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:rgba(255,255,255,.14);
+    transition:background .3s ease,transform .3s var(--spring);
+}
+.icon-btn:active{transform:scale(.9)}
+
+/* Little equaliser bars: flat when music is off, dancing when it's on */
+.eq{display:flex;align-items:flex-end;gap:3px;height:15px}
+.eq i{width:3px;height:100%;border-radius:2px;background:#fff;transform-origin:bottom;scale:1 .25;transition:scale .3s ease}
+.music-on .eq i{animation:eq 1s ease-in-out infinite alternate}
+.music-on .eq i:nth-child(2){animation-delay:.25s}
+.music-on .eq i:nth-child(3){animation-delay:.5s}
+
+/* Tooltip */
+.icon-btn::after{
+    content:attr(data-tip);
+    position:absolute;
+    top:calc(100% + 10px);
+    right:0;
+    white-space:nowrap;
+    font-size:.75rem;
+    padding:5px 10px;
+    border-radius:8px;
+    background:rgba(20,0,20,.8);
+    opacity:0;
+    translate:0 -4px;
+    pointer-events:none;
+    transition:opacity .25s ease,translate .25s var(--ease-out);
+}
+.icon-btn:focus-visible::after{opacity:1;translate:0 0}
+@media (hover:hover){
+    .icon-btn:hover{background:rgba(255,255,255,.24)}
+    .icon-btn:hover::after{opacity:1;translate:0 0}
+}
+
+
+/* ==========================================================================
+   5. SCREENS & TRANSITIONS
+   Every screen is a full-viewport layer. Only the .active one is visible.
+   .screen-inner is centred with margin:auto, so if a phone is too short
+   the content scrolls instead of being cut off.
+   ========================================================================== */
+.screen{
+    position:fixed;
+    inset:0;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    padding:
+        calc(env(safe-area-inset-top,0px) + 76px)
+        clamp(14px,4vw,28px)
+        calc(env(safe-area-inset-bottom,0px) + 28px);
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-width:thin;
+    scrollbar-color:rgba(255,255,255,.3) transparent;
+
+    /* resting (hidden) state */
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translateY(22px) scale(.985);
+    transition:opacity .5s ease,transform .6s var(--ease-out),visibility 0s linear .5s;
+}
+.screen:focus{outline:none}
+
+.screen.active{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+    transform:none;
+    transition:opacity .7s ease .12s,transform .8s var(--ease-out) .12s,visibility 0s;
+}
+
+/* The screen we are leaving drifts up and fades out */
+.screen.leaving{transform:translateY(-22px) scale(.985)}
+
+.screen-inner{
+    width:100%;
+    max-width:720px;
+    margin:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:clamp(12px,2.6vh,22px);
+}
+
+/* ---- Entrance choreography: heading words first, then each item in order ---- */
+.screen.active .wi{
+    animation:wordUp .9s var(--ease-out) backwards;
+    animation-delay:calc(.12s + var(--w,0) * .08s);
+}
+.screen.active [data-anim]{
+    animation:rise .9s var(--ease-out) backwards;
+    animation-delay:calc(.3s + var(--i,0) * .11s);
+}
+.screen.active [data-anim="left"]{animation-name:slideLeft}
+.screen.active [data-anim="right"]{animation-name:slideRight}
+
+.wi{display:inline-block}
+
+/* Mouse parallax: elements with data-depth drift slightly with the pointer */
+[data-depth]{translate:calc(var(--mx,0) * var(--depth) * 1px) calc(var(--my,0) * var(--depth) * 1px)}
+
+
+/* ==========================================================================
+   6. SHARED PIECES
+   ========================================================================== */
+.glass{
+    background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.06));
+    border:1px solid var(--glass-border);
+    border-radius:24px;
+    -webkit-backdrop-filter:blur(16px);
+    backdrop-filter:blur(16px);
+    box-shadow:0 20px 50px rgba(20,0,20,.3),inset 0 1px 0 rgba(255,255,255,.25);
+}
+
+/* Teddies */
+.teddies,.final-teddies{display:flex;justify-content:center;gap:clamp(20px,8vw,60px)}
+.teddy{
+    display:inline-block;
+    font-size:clamp(56px,17vw,100px);
+    line-height:1;
+    animation:bounce 2.2s ease-in-out infinite;
+}
+.teddy:nth-child(2){animation-delay:.4s}
+
+/* Cake (SVG is injected by JS) */
+.cake{position:relative;width:clamp(170px,52vw,250px)}
+.cake-svg{display:block;width:100%;height:auto;overflow:visible}
+
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flicker .6s ease-in-out infinite alternate}
+.flame-group{transition:opacity .35s ease}
+.cake.blown .flame-group{opacity:0}
+.smoke{opacity:0;transform-box:fill-box}
+.cake.blown .smoke{animation:smoke 2.4s ease-out forwards}
+
+.cake.interactive{cursor:pointer;border-radius:24px;transition:transform .4s var(--spring)}
+@media (hover:hover){.cake.interactive:not(.blown):hover{transform:scale(1.04)}}
+.cake.interactive.blown{cursor:default}
+
+.cake-hint{
+    position:absolute;
+    left:50%;
+    top:12%;
+    width:24%;
+    aspect-ratio:1;
+    translate:-50% -50%;
+    border-radius:50%;
+    border:2px solid rgba(255,225,160,.9);
+    pointer-events:none;
+    animation:ringOut 1.8s ease-out infinite;
+}
+.cake.blown .cake-hint{display:none}
+
+/* Small message lines that "bump" when their text changes */
+.msg{min-height:1.6em}
+.msg.bump{animation:bump .6s var(--spring)}
+
+
+/* ==========================================================================
+   7. BUTTONS
+   ========================================================================== */
+.btn{
+    position:relative;
+    overflow:hidden;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:.4em;
+    min-height:48px;
+    padding:13px 30px;
+    border-radius:999px;
+    font-size:1.05rem;
+    font-weight:600;
+    letter-spacing:.01em;
+    cursor:pointer;
+    transition:transform .35s var(--spring),box-shadow .35s ease,filter .35s ease;
+}
+
+.btn-primary{
+    color:#fff;
+    background:linear-gradient(135deg,#ff7ac0 0%,#ff3d8f 55%,#e11d74 100%);
+    box-shadow:0 10px 26px rgba(255,61,143,.45),inset 0 1px 0 rgba(255,255,255,.35);
+}
+
+.btn-light{
+    color:#d81b7a;
+    background:#fff;
+    box-shadow:0 8px 22px rgba(20,0,20,.28);
+}
+
+/* Soft highlight that sweeps across on hover */
+.btn::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);
+    translate:-120% 0;
+    transition:translate .7s var(--ease-out);
+    pointer-events:none;
+}
+
+@media (hover:hover){
+    .btn:hover{transform:translateY(-2px) scale(1.05)}
+    .btn:hover::before{translate:120% 0}
+    .btn-primary:hover{box-shadow:0 14px 34px rgba(255,61,143,.6),inset 0 1px 0 rgba(255,255,255,.4);filter:brightness(1.05)}
+    .btn-light:hover{box-shadow:0 14px 30px rgba(20,0,20,.35)}
+}
+.btn:active{transform:scale(.96);transition-duration:.12s}
+
+.btn-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+
+.reveal{animation:popIn .6s var(--spring) backwards}
+
+/* Click ripple (created in JS) */
+.ripple{
+    position:absolute;
+    left:var(--rx);
+    top:var(--ry);
+    width:var(--d);
+    height:var(--d);
+    border-radius:50%;
+    background:rgba(255,255,255,.5);
+    translate:-50% -50%;
+    scale:0;
+    pointer-events:none;
+    animation:ripple .65s ease-out forwards;
+}
+
+
+/* ==========================================================================
+   8. SCREEN-SPECIFIC STYLES
+   ========================================================================== */
+
+/* ---- Screen 1: intro ---- */
+.hero-name{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.12em;
+    font-size:clamp(3.4rem,17vw,6.5rem);
+    text-shadow:none;
+    letter-spacing:0;
+}
+.hero-emoji{display:inline-block;font-size:.42em;animation:beat 1.6s ease-in-out infinite}
+.hero-emoji:last-child{animation-delay:.3s}
+
+.name-script{
+    display:inline-block;
+    padding:.05em .14em .1em;
+    font-family:var(--font-script);
+    font-weight:400;
+    line-height:1.15;
+    background:linear-gradient(100deg,#fff 0%,#ffe1a8 30%,#ff9cce 55%,#fff 80%);
+    background-size:220% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 4px 22px rgba(255,79,154,.55));
+    animation:shimmer 6s linear infinite;
+}
+.screen.active .name-script{
+    animation:writeIn 1.7s var(--ease-io) .3s backwards,shimmer 6s linear 2s infinite;
+}
+
+.heart-wrap{position:relative}
+
+.heart{
+    position:relative;
+    width:clamp(200px,62vw,260px);
+    aspect-ratio:240/216;
+    cursor:pointer;
+    animation:beat 1.6s ease-in-out infinite;
+}
+.heart-svg{display:block;width:100%;height:100%}
+.heart-glow{
+    position:absolute;
+    inset:-25%;
+    z-index:-1;
+    background:radial-gradient(circle,rgba(255,79,154,.55),transparent 62%);
+    animation:glow 2.4s ease-in-out infinite alternate;
+}
+.ring{
+    position:absolute;
+    inset:8% 6%;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.55);
+    opacity:0;
+    pointer-events:none;
+    animation:ringOut 2.6s ease-out infinite;
+}
+.ring.r2{animation-delay:1.3s}
+
+/* The pretend QR code inside the heart */
+.qr{
+    position:absolute;
+    left:50%;
+    top:42%;
+    width:40%;
+    aspect-ratio:1;
+    translate:-50% -50%;
+    padding:6%;
+    overflow:hidden;
+    border-radius:10px;
+    background:#fff;
+    box-shadow:0 6px 18px rgba(80,0,40,.35);
+}
+.qr-grid{display:grid;grid-template-columns:repeat(11,1fr);grid-auto-rows:1fr;width:100%;height:100%}
+.qr-grid span.on{background:#2a0a2b}
+.qr::after{
+    content:"";
+    position:absolute;
+    left:0;
+    right:0;
+    top:-22%;
+    height:22%;
+    background:linear-gradient(transparent,rgba(255,79,154,.6),transparent);
+    animation:scan 2.4s ease-in-out infinite;
+}
+
+.hint{font-weight:500}
+
+/* ---- Screen 2 ---- */
+/* (uses .teddies, .cake and .btn-row from above) */
+
+/* ---- Screen 3: balloons ---- */
+.balloon-container{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:clamp(8px,3vw,28px);
+    width:min(100%,460px);
+    padding-bottom:64px;   /* room for the balloon strings */
+}
+
+.balloon{
+    position:relative;
+    width:100%;
+    max-width:100px;
+    aspect-ratio:4/5;
+    margin:0 auto;
+    cursor:pointer;
+    transition:scale .35s var(--spring);
+    animation:float 3s ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+}
+.balloon:nth-child(2){--delay:.4s}
+.balloon:nth-child(3){--delay:.8s}
+.balloon:nth-child(4){--delay:1.2s}
+@media (hover:hover){.balloon:not(.popped):hover{scale:1.08}}
+
+.balloon-body{
+    position:absolute;
+    inset:0;
+    display:grid;
+    place-items:center;
+    border-radius:50% 50% 48% 48% / 56% 56% 44% 44%;
+    font-size:clamp(1rem,5vw,1.6rem);
+    color:rgba(255,255,255,.75);
+    background:
+        radial-gradient(circle at 30% 24%,rgba(255,255,255,.85) 0 5%,transparent 6%),
+        radial-gradient(circle at 36% 30%,var(--bl),var(--b) 55%,var(--bd));
+    box-shadow:inset -8px -10px 18px rgba(0,0,0,.18),0 14px 26px rgba(20,0,20,.3);
+}
+/* the little knot */
+.balloon-body::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    bottom:-8px;
+    width:12px;
+    height:10px;
+    translate:-50% 0;
+    background:var(--b);
+    clip-path:polygon(50% 0,0 100%,100% 100%);
+}
+/* the string */
+.balloon::after{
+    content:"";
+    position:absolute;
+    top:calc(100% + 2px);
+    left:50%;
+    width:1.5px;
+    height:56px;
+    background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,.08));
+    transform-origin:top center;
+    animation:sway 3s ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+}
+.balloon.popped{pointer-events:none}
+.balloon.popped::after{opacity:0}
+.balloon.popped .balloon-body{animation:pop .4s ease-out forwards}
+
+.pop-dots{display:flex;gap:10px}
+.pop-dots span{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:rgba(255,255,255,.22);
+    transition:background .4s ease,transform .5s var(--spring);
+}
+.pop-dots span.on{background:var(--rose-soft);transform:scale(1.3)}
+
+/* ---- Screen 5: make a wish ---- */
+.wish-text{max-width:32ch}
+.shoot{
+    position:absolute;
+    top:14%;
+    right:6%;
+    width:110px;
+    height:2px;
+    border-radius:2px;
+    background:linear-gradient(90deg,#fff,transparent);
+    rotate:-32deg;
+    opacity:0;
+    pointer-events:none;
+    animation:shoot 7s ease-in infinite;
+}
+.shoot.s2{top:30%;right:-4%;animation-delay:3.6s;width:80px}
+
+/* ---- Screen 6: roses ---- */
+.bouquet{display:flex;align-items:center;justify-content:center;gap:clamp(8px,4vw,32px)}
+.rose{
+    position:relative;
+    display:inline-block;
+    font-size:clamp(72px,22vw,140px);
+    line-height:1;
+    animation:roseBreath 2.4s ease-in-out infinite alternate;
+}
+.rose.r2{animation-delay:.6s}
+.rose::before{
+    content:"";
+    position:absolute;
+    inset:-20%;
+    z-index:-1;
+    background:radial-gradient(circle,rgba(255,79,154,.4),transparent 65%);
+}
+
+.chips{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:12px;
+    width:100%;
+    max-width:560px;
+}
+.chip{
+    display:grid;
+    place-items:center;
+    min-height:64px;
+    padding:14px 12px;
+    border-radius:18px;
+    font-size:clamp(.92rem,3.6vw,1.12rem);
+    font-weight:500;
+    line-height:1.35;
+    text-wrap:balance;
+    transition:transform .4s var(--spring),border-color .3s ease,box-shadow .3s ease;
+}
+@media (hover:hover){
+    .chip:hover{transform:translateY(-4px) scale(1.03);border-color:rgba(255,255,255,.5);box-shadow:0 26px 50px rgba(255,79,154,.3),inset 0 1px 0 rgba(255,255,255,.3)}
+}
+
+.rose-message{
+    font-family:var(--font-display);
+    font-size:clamp(1.3rem,5vw,1.9rem);
+    font-weight:600;
+    font-style:italic;
+    text-shadow:0 3px 14px rgba(255,79,154,.4);
+}
+
+/* ---- Screen 7: tap to open ---- */
+.tap-card{
+    position:relative;
+    overflow:hidden;
+    padding:clamp(28px,7vw,44px) clamp(24px,8vw,64px);
+    animation:pulseScale 2.8s ease-in-out infinite;
+    transition:box-shadow .3s ease;
+}
+.tap-card h2{margin-bottom:12px}
+.tap-card::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);
+    translate:-120% 0;
+    animation:sweep 3.6s ease-in-out 1.4s infinite;
+    pointer-events:none;
+}
+@media (hover:hover){.tap-card:hover{box-shadow:0 26px 60px rgba(255,79,154,.4),inset 0 1px 0 rgba(255,255,255,.3)}}
+.tap-card.opening{animation:openCard .5s var(--ease-out) forwards}
+
+/* ---- Screen 8: the letter ---- */
+.letter-wrap{
+    position:relative;
+    width:min(100%,700px);
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 30px 60px rgba(20,0,20,.45);
+}
+.letter{
+    max-height:min(58vh,520px);
+    max-height:min(58dvh,520px);
+    padding:clamp(22px,5vw,40px);
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    text-align:left;
+    color:var(--wine);
+    background:linear-gradient(180deg,#fffafd,#fff1f8);
+    font-family:var(--font-display);
+    font-size:clamp(1.12rem,3.8vw,1.32rem);
+    font-weight:500;
+    line-height:1.75;
+    scrollbar-width:thin;
+    scrollbar-color:#ff79b8 transparent;
+}
+.letter::-webkit-scrollbar{width:5px}
+.letter::-webkit-scrollbar-thumb{background:#ff79b8;border-radius:10px}
+
+.letter p{
+    font-size:inherit;
+    line-height:inherit;
+    color:inherit;
+    text-wrap:pretty;
+    margin-bottom:1.1em;
+    /* paragraphs fade up as you scroll to them */
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .8s ease,transform .8s var(--ease-out);
+}
+.letter p.in{opacity:1;transform:none}
+.letter .greeting{font-size:1.35em;font-weight:700;color:var(--rose-deep)}
+.letter .highlight{margin:1.3em 0;text-align:center;font-size:1.4em;font-weight:700;color:var(--rose-deep)}
+.letter .sign{
+    margin:.6em 0 0;
+    text-align:center;
+    font-family:var(--font-script);
+    font-size:clamp(1.9rem,7vw,2.5rem);
+    line-height:1.3;
+    color:var(--rose-deep);
+}
+
+/* Soft fade + arrow at the bottom while there is more letter to read */
+.letter-wrap::after{
+    content:"⌄";
+    position:absolute;
+    left:0;
+    right:0;
+    bottom:0;
+    height:64px;
+    display:grid;
+    align-items:end;
+    justify-items:center;
+    padding-bottom:4px;
+    font-size:1.6rem;
+    line-height:1;
+    color:var(--rose-deep);
+    background:linear-gradient(transparent,#fff1f8 85%);
+    pointer-events:none;
+    transition:opacity .3s ease;
+}
+.letter-wrap.at-end::after{opacity:0}
+
+/* ---- Screen 9: last tap ---- */
+.tap-stage{position:relative;display:grid;place-items:center;width:190px;height:190px}
+.tap-ring{
+    position:absolute;
+    inset:26px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.55);
+    opacity:0;
+    pointer-events:none;
+    animation:ringOut 2.4s ease-out infinite;
+}
+.tap-ring.r2{animation-delay:1.2s}
+.tap-btn{
+    width:132px;
+    height:132px;
+    padding:0;
+    border-radius:50%;
+    font-size:1.25rem;
+    letter-spacing:.06em;
+    animation:pulseScale 2s ease-in-out infinite;
+}
+.tap-hearts{display:flex;gap:14px;font-size:1.8rem;line-height:1}
+.tap-hearts span{color:rgba(255,255,255,.25);transition:color .4s ease,transform .5s var(--spring)}
+.tap-hearts span.on{color:var(--rose);transform:scale(1.25)}
+#tapCount{min-height:1.3em}
+
+/* ---- Screen 10: finale ---- */
+.final-teddies .teddy{font-size:clamp(64px,20vw,110px)}
+.final-cake{font-size:clamp(70px,20vw,100px);line-height:1}
+.final-cake span{display:inline-block;animation:bounce 2.6s ease-in-out infinite}
+
+.hbd{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:.3em;
+    font-family:var(--font-display);
+    font-size:clamp(2.6rem,11vw,4.2rem);
+    font-weight:700;
+    line-height:1.1;
+}
+.shine{
+    background:linear-gradient(100deg,#fff 0%,#ffe1a8 30%,#ff9cce 50%,#ffe1a8 70%,#fff 100%);
+    background-size:250% 100%;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,79,154,.6));
+    animation:shimmer 4s linear infinite;
+}
+.love{
+    font-family:var(--font-display);
+    font-size:clamp(1.3rem,5vw,1.9rem);
+    font-style:italic;
+    font-weight:600;
+    text-wrap:balance;
+}
+.deco-row{font-size:clamp(1.4rem,5vw,2rem);letter-spacing:.1em}
+
+
+/* ==========================================================================
+   9. EFFECTS LAYER  (pop bursts + confetti live here so they never
+      make the screens scroll)
+   ========================================================================== */
+.fx{position:fixed;inset:0;z-index:50;overflow:hidden;pointer-events:none}
+
+.particle{
+    position:absolute;
+    left:0;
+    top:0;
+    font-size:var(--s);
+    line-height:1;
+    color:var(--c);
+    text-shadow:0 0 8px currentColor;
+    animation:particle var(--t) cubic-bezier(.16,.84,.44,1) both;
+    will-change:transform,opacity;
+}
+
+.confetti{
+    position:absolute;
+    top:0;
+    border-radius:2px;
+    animation:fall 4s linear both;
+    will-change:transform;
+}
+
+
+/* ==========================================================================
+   10. KEYFRAMES
+   ========================================================================== */
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-34px) scale(.97)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(34px) scale(.97)}}
+@keyframes wordUp{from{opacity:0;transform:translateY(.55em)}}
+@keyframes popIn{from{opacity:0;transform:scale(.6)}}
+@keyframes bump{0%{transform:scale(.9)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+@keyframes drift{
+    0%{transform:translate3d(0,0,0) scale(1)}
+    50%{transform:translate3d(6vmax,4vmax,0) scale(1.08)}
+    100%{transform:translate3d(-4vmax,8vmax,0) scale(.96)}
+}
+@keyframes floatUp{
+    0%{transform:translate3d(0,0,0) rotate(-10deg);opacity:0}
+    10%{opacity:1}
+    90%{opacity:1}
+    100%{transform:translate3d(var(--sway),-115vh,0) rotate(20deg);opacity:0}
+}
+@keyframes twinkle{
+    0%,100%{opacity:.1;transform:scale(.6)}
+    50%{opacity:.95;transform:scale(1.2)}
+}
+
+@keyframes beat{
+    0%,100%{transform:scale(1)}
+    14%{transform:scale(1.07)}
+    28%{transform:scale(1)}
+    42%{transform:scale(1.05)}
+    70%{transform:scale(1)}
+}
+@keyframes glow{from{opacity:.6;transform:scale(.95)}to{opacity:1;transform:scale(1.08)}}
+@keyframes ringOut{
+    0%{opacity:.7;scale:.7}
+    100%{opacity:0;scale:1.5}
+}
+@keyframes scan{0%{translate:0 0}100%{translate:0 560%}}
+
+@keyframes writeIn{
+    from{clip-path:inset(-20% 100% -30% -20%)}
+    to{clip-path:inset(-20% -20% -30% -20%)}
+}
+@keyframes shimmer{to{background-position:-220% 0}}
+
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+@keyframes flicker{
+    from{transform:scale(.94,.98) rotate(-2deg)}
+    to{transform:scale(1.06,1.12) rotate(2deg)}
+}
+@keyframes smoke{
+    0%{opacity:.85;transform:translateY(0)}
+    100%{opacity:0;transform:translateY(-28px)}
+}
+
+@keyframes float{
+    0%,100%{transform:translateY(0) rotate(-2deg)}
+    50%{transform:translateY(-14px) rotate(2deg)}
+}
+@keyframes sway{
+    0%,100%{transform:rotate(-3deg)}
+    50%{transform:rotate(3deg)}
+}
+@keyframes pop{
+    0%{transform:scale(1);opacity:1}
+    40%{transform:scale(1.25);opacity:1}
+    100%{transform:scale(1.6);opacity:0}
+}
+
+@keyframes roseBreath{from{transform:scale(1)}to{transform:scale(1.08)}}
+@keyframes pulseScale{50%{scale:1.04}}
+@keyframes sweep{0%{translate:-120% 0}45%,100%{translate:120% 0}}
+@keyframes openCard{to{scale:1.12;opacity:0;translate:0 -20px}}
+
+@keyframes shoot{
+    0%{opacity:0;translate:0 0}
+    4%{opacity:1}
+    18%{opacity:0;translate:-62vw 36vw}
+    100%{opacity:0;translate:-62vw 36vw}
+}
+
+@keyframes eq{from{scale:1 .3}to{scale:1 1}}
+@keyframes ripple{from{opacity:.6}to{opacity:0;scale:1}}
+
+@keyframes particle{
+    from{transform:translate3d(var(--x),var(--y),0) scale(.4);opacity:1}
+    to{transform:translate3d(calc(var(--x) + var(--dx)),calc(var(--y) + var(--dy)),0) scale(1) rotate(var(--rot));opacity:0}
+}
+@keyframes fall{
+    from{transform:translate3d(0,-8vh,0) rotate(0)}
+    to{transform:translate3d(var(--drift),112vh,0) rotate(var(--spin))}
+}
+
+
+/* ==========================================================================
+   11. REDUCED MOTION  (people who ask their device for less movement)
+   ========================================================================== */
+@media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.01ms!important;
+        animation-delay:0s!important;
+        animation-iteration-count:1!important;
+        transition-duration:.01ms!important;
+        transition-delay:0s!important;
+        scroll-behavior:auto!important;
+    }
+    .floaty,.sparkle,.shoot,.fx{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<!-- MUSIC -->
+<!-- Music is generated by the browser, so the page does not depend on an external MP3 URL. -->
+<!-- Requested YouTube source URL (a YouTube page URL cannot be used directly as <audio><source>). -->
+<<!-- YouTube Music Player -->
+<div id="youtubePlayer"
+     aria-hidden="true"
+     style="position:fixed; width:200px; height:200px; right:-220px; bottom:-220px; opacity:0; pointer-events:none; overflow:hidden;">
+</div>
+
+<script>
+(function () {
+    var tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(tag);
+
+    var player;
+
+    window.onYouTubeIframeAPIReady = function () {
+        player = new YT.Player('youtubePlayer', {
+            height: '200',
+            width: '200',
+            videoId: '5u4xTa3LR2U',
+            playerVars: {
+                autoplay: 0,
+                loop: 1,
+                playlist: '5u4xTa3LR2U'
+            },
+            events: {
+                onReady: function (event) {
+                    event.target.setVolume(50);
+                }
+            }
+        });
+    };
+
+    window.playBirthdayMusic = function () {
+        if (player) {
+            player.playVideo();
+        }
+    };
+})();
+</script>
+</script>
+
+<!-- BACKGROUND (shared by every screen) -->
+<div class="bg-layer" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <div class="grain"></div>
+    <div id="floaties"></div>
+    <div id="sparkles"></div>
+</div>
+
+<!-- TOP BAR: progress through the surprise + music button -->
+<header class="topbar" id="topbar">
+    <span class="brand" aria-hidden="true">💗</span>
+    <div class="progress" id="progress" role="progressbar" aria-label="Surprise progress" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1">
+        <span class="progress-fill" id="progressFill"></span>
+    </div>
+    <span class="step" id="stepText">1 / 10</span>
+    <button class="icon-btn" id="musicBtn" onclick="toggleMusic()" aria-label="Turn music on or off" aria-pressed="false" data-tip="Music off">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+</header>
+
+<!-- Pop bursts and confetti are drawn here -->
+<div class="fx" id="fx" aria-hidden="true"></div>
+
+
+<!-- SCREEN 1 -->
+<section class="screen" id="screen1" tabindex="-1" aria-label="Welcome">
+    <div class="screen-inner">
+
+        <h1 class="hero-name" data-anim>
+            <span class="hero-emoji" aria-hidden="true">💗</span>
+            <span class="name-script">Jaan</span>
+            <span class="hero-emoji" aria-hidden="true">💗</span>
+        </h1>
+
+        <p data-anim>Scan my little surprise...</p>
+
+        <div class="heart-wrap" data-anim data-depth="12">
+            <div class="heart" id="heart" role="button" tabindex="0" data-primary
+                 aria-label="Tap the heart to open your surprise"
+                 onclick="openSurprise(this)">
+                <span class="ring"></span>
+                <span class="ring r2"></span>
+                <span class="heart-glow"></span>
+
+                <svg class="heart-svg" viewBox="0 0 240 216" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ff8dc4"/>
+                            <stop offset=".55" stop-color="#ff3d8f"/>
+                            <stop offset="1" stop-color="#c8125f"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M120 210 C30 148 4 88 30 46 C56 6 108 12 120 52 C132 12 184 6 210 46 C236 88 210 148 120 210 Z" fill="url(#heartGrad)"/>
+                    <path d="M46 56 C52 38 74 30 92 38" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="7" stroke-linecap="round"/>
+                </svg>
+
+                <div class="qr"><div class="qr-grid" id="qrGrid"></div></div>
+            </div>
+        </div>
+
+        <p class="hint" data-anim>❤️ Tap the heart ❤️</p>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 2 -->
+<section class="screen" id="screen2" tabindex="-1" aria-label="Happy birthday">
+    <div class="screen-inner">
+
+        <h1 data-split>Happy Birthday Jaan🎂❤️</h1>
+
+        <div class="teddies" data-anim>
+            <div class="teddy">🧸</div>
+            <div class="teddy">🧸</div>
+        </div>
+
+        <div class="cake" data-anim data-cake="a"></div>
+
+        <h2 data-anim>Are you excited for next? 💕</h2>
+
+        <div class="btn-row" data-anim>
+            <button class="btn btn-primary yes" data-primary onclick="nextScreen(3)">YES ❤️</button>
+            <button class="btn btn-light no" onclick="nextScreen(3)">NO 🙈</button>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 3 -->
+<section class="screen" id="screen3" tabindex="-1" aria-label="Pop the balloons">
+    <div class="screen-inner">
+
+        <h1 data-split>Pop the balloons! 🎈</h1>
+
+        <p data-anim>There are 4 little surprises waiting for you 💕</p>
+
+        <div class="balloon-container" data-anim>
+            <div class="balloon" role="button" tabindex="0" aria-label="Pop balloon 1" onclick="popBalloon(this)" style="--b:#ff2f92;--bl:#ff9cc9;--bd:#a80f58"><span class="balloon-body">♥</span></div>
+            <div class="balloon" role="button" tabindex="0" aria-label="Pop balloon 2" onclick="popBalloon(this)" style="--b:#ff5ca8;--bl:#ffb3d5;--bd:#c42a75"><span class="balloon-body">♥</span></div>
+            <div class="balloon" role="button" tabindex="0" aria-label="Pop balloon 3" onclick="popBalloon(this)" style="--b:#ff86c2;--bl:#ffd0e7;--bd:#d24c92"><span class="balloon-body">♥</span></div>
+            <div class="balloon" role="button" tabindex="0" aria-label="Pop balloon 4" onclick="popBalloon(this)" style="--b:#ed3e91;--bl:#ff9fc9;--bd:#a91264"><span class="balloon-body">♥</span></div>
+        </div>
+
+        <div class="pop-dots" data-anim aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+        </div>
+
+        <p class="msg" id="balloonMessage" aria-live="polite"></p>
+
+        <button class="btn btn-primary reveal" id="balloonNext" data-primary hidden onclick="nextScreen(4)">
+            Next Surprise 💗
+        </button>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 4 -->
+<section class="screen" id="screen4" tabindex="-1" aria-label="Blow The candle">
+    <div class="screen-inner">
+
+        <h1 data-split>🎂 Blow The Candle 🎂</h1>
+
+        <p data-anim>Tap the flame to make your birthday wish come true ✨</p>
+
+        <div class="cake interactive" id="bigCake" data-anim data-cake="b" data-primary
+             role="button" tabindex="0" aria-label="Blow out the candle" onclick="blowCandle()">
+            <span class="cake-hint"></span>
+        </div>
+
+        <p class="msg" id="blowText" data-anim aria-live="polite">Tap the flame 🕯️</p>
+
+        <button class="btn btn-primary reveal" id="wishButton" data-primary hidden onclick="nextScreen(5)">
+            Continue ❤️
+        </button>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 5 -->
+<section class="screen" id="screen5" tabindex="-1" aria-label="Make a wish">
+    <span class="shoot" aria-hidden="true"></span>
+    <span class="shoot s2" aria-hidden="true"></span>
+
+    <div class="screen-inner">
+
+        <h1 data-split>✨ Close your eyes ✨</h1>
+
+        <h2 data-anim>And make a Wish... 💕</h2>
+
+        <p class="wish-text" data-anim>
+            May every beautiful wish in your heart<br>
+            find its way to you. ❤️
+        </p>
+
+        <button class="btn btn-primary" data-anim data-primary onclick="nextScreen(6)">
+            I made my wish ✨
+        </button>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 6 -->
+<section class="screen" id="screen6" tabindex="-1" aria-label="Your rose bouquet">
+    <div class="screen-inner">
+
+        <h1 data-split>Your Rose Bouquet 🌹</h1>
+
+        <div class="bouquet" data-anim data-depth="8" aria-hidden="true">
+            <span class="rose">🌹</span>
+            <span class="rose r2">💐</span>
+        </div>
+
+        <div class="chips">
+            <div class="chip glass" data-anim="left">Forever yours ❤️</div>
+            <div class="chip glass" data-anim="right">You are Forever love ☀️</div>
+            <div class="chip glass" data-anim="left">I was always there for you  ✨</div>
+            <div class="chip glass" data-anim="right">I am lucky to have you My Life ❤️</div>
+        </div>
+
+        <div class="rose-message" data-anim>You are my Everything💕</div>
+
+        <button class="btn btn-primary" data-anim data-primary onclick="nextScreen(7)">
+            One more thing... 💌
+        </button>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 7 -->
+<section class="screen" id="screen7" tabindex="-1" aria-label="A message from my heart">
+    <div class="screen-inner">
+
+        <h1 data-split>💌 A Message From My Heart 💌</h1>
+
+        <div data-anim>
+            <div class="tap-card glass" id="tapCard" role="button" tabindex="0" data-primary onclick="openLetter()">
+                <h2>💗 Tap to Open 💗</h2>
+                <p>There is something I want you to read...</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 8 -->
+<section class="screen" id="screen8" tabindex="-1" aria-label="The letter">
+    <div class="screen-inner">
+
+        <h1 data-split>💌 A Message From My Heart</h1>
+
+        <div class="letter-wrap" id="letterWrap" data-anim>
+            <div class="letter" id="letter">
+
+                <p>
+                Happy Birthday to the most beautiful part of my life, the person who holds such a special place in my heart, and the one whose happiness means so much to me! ❤️🎂
+                </p>
+
+                <p>
+                I wish I could fill your day with endless smiles, beautiful surprises, warm hugs, and all the little things that make you happy. 🥹❤️
+                </p>
+
+                <p>
+                 You have become such a special part of my life that even the simplest things remind me of you.🥳✨..
+                </p>
+
+                <p>
+                 You have always been there for me through every laugh, every little fight, every silly moment, and every difficult time. 🤗💞
+                </p>
+                
+                <p>Once again, HAPPY BIRTHDAY,My Shonuu 🎂🎉🥳💐💖 May your life always sparkle with happiness, your heart always be full of love, and your face always have that beautiful smile. 🌸✨😊 Love you loads and loads! 🥰❤️🫶🎁🎈
+
+                </p>
+                
+                <p class="highlight">Happy Birthday,My Love. ❤️</p>
+
+                <p>I hope your birthday is as beautiful, bright, and unforgettable as you are! 🎂🕯️🎈 May your day be filled with delicious cake 🍰😋, amazing gifts 🎁, lots of laughter 😂💕, beautiful pictures 📸✨, and moments that you will remember forever. 🥳🌸❤️✨
+                 </p>
+
+        
+
+                <p>
+                 I’m truly grateful for every moment we have shared and for all the memories we are still going to create together. 👭💫🫶🏻🎂❤️
+                </p>
+                
+            </div>
+        </div>
+
+        <button class="btn btn-primary" data-anim data-primary onclick="nextScreen(9)">
+            I have one last surprise for you🎀💖🎁
+        </button>
+
+    </div>
+</section>
+
+
+<!-- SCREEN 9 -->
+<section class="screen" id="screen9" tabindex="-1" aria-label="Last tap">
+    <div class="screen-inner">
+
+        <h1 data-split>🎁 Last Tap 🎁</h1>
+
+        <p data-anim>Tap the button 3 times...</p>
+
+        <div class="tap-stage" data-anim>
+            <span class="tap-ring"></span>
+            <span class="tap-ring r2"></span>
+            <button class="btn btn-primary tap-btn" data-primary onclick="lastTap(event)">TAP ❤️</button>
+        </div>
+
+        <div class="tap-hearts" data-anim aria-hidden="true">
+            <span>♥</span><span>♥</span><span>♥</span>
+        </div>
+
+        <h2 id="tapCount" aria-live="polite"></h2>
+
+    </div>
+</section>
+
+
+<!-- FINAL SCREEN -->
+<section class="screen" id="screen10" tabindex="-1" aria-label="Happy birthday,My Baby🥰😘🫂">
+    <div class="screen-inner">
+
+        <div class="final-teddies" data-anim>
+            <div class="teddy">🧸</div>
+            <div class="teddy">🧸</div>
+        </div>
+
+        <div class="final-cake" data-anim><span>🎂</span></div>
+
+        <div class="hbd" data-anim>
+            <span class="shine">HBD</span>
+            <span>❤️</span>
+        </div>
+
+        <div class="love" data-anim>Lots of love for you 💕</div>
+
+        <div class="love" data-anim>Once again, Happy Birthday to my Zindagi 🥰😘🫂</div>
+
+        <div class="deco-row" data-anim>🎈 💫🌸🎁💖🎈</div>
+
+    </div>
+</section>
+
+
+<script>
+/* ==========================================================================
+   HOW THIS SCRIPT IS ORGANISED
+   1. Helpers                      6. Balloons
+   2. Setup (runs once on load)    7. Candle
+   3. Screen navigation            8. Letter
+   4. Music                        9. Last tap
+   5. Visual effects (bursts…)    10. Confetti
+                                  11. Keyboard, ripple & mouse parallax
+   ========================================================================== */
+
+
+/* ---------- 1. HELPERS ---------- */
+
+const $ = id => document.getElementById(id);
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+const fx = $("fx");
+const screens = Array.from(document.querySelectorAll(".screen"));
+const TOTAL = screens.length;                       // 10 screens
+const TRANSITION_MS = 550;                          // matches the CSS fade time
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isSmallScreen = window.matchMedia("(max-width: 600px)").matches;
+
+let currentNumber = 0;                              // which screen is showing
+let busy = false;                                   // stops double-taps mid-transition
+
+
+/* ---------- 2. SETUP ---------- */
+
+/* 2a. Split headings into words so each word can animate in on its own */
+document.querySelectorAll("[data-split]").forEach(el => {
+    const text = el.textContent.trim();
+    el.setAttribute("aria-label", text);
+    el.textContent = "";
+
+    text.split(/\s+/).forEach((word, i, all) => {
+        const span = document.createElement("span");
+        span.className = "wi";
+        span.style.setProperty("--w", i);
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = word;
+        el.appendChild(span);
+        if (i < all.length - 1) el.appendChild(document.createTextNode(" "));
+    });
+});
+
+/* 2b. Number the animated items on each screen so they appear one after another */
+screens.forEach(screen => {
+    screen.querySelectorAll("[data-anim]").forEach((el, i) => el.style.setProperty("--i", i));
+});
+
+/* 2c. Cake artwork (used on screen 2 and screen 4) */
+function cakeSVG(k){
+    return `
+    <svg class="cake-svg" viewBox="0 0 220 214" role="img" aria-label="Birthday cake">
+        <defs>
+            <linearGradient id="tierA${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9ccb"/><stop offset="1" stop-color="#e5347f"/></linearGradient>
+            <linearGradient id="tierB${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2de"/><stop offset="1" stop-color="#ff7ab8"/></linearGradient>
+            <linearGradient id="icing${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe3f0"/></linearGradient>
+            <linearGradient id="fire${k}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#ffe98a"/></linearGradient>
+            <radialGradient id="glow${k}"><stop offset="0" stop-color="#ffd27a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+        </defs>
+
+        <!-- plate -->
+        <ellipse cx="110" cy="197" rx="104" ry="12" fill="rgba(0,0,0,.22)"/>
+        <ellipse cx="110" cy="187" rx="102" ry="12" fill="#fff0f8"/>
+        <ellipse cx="110" cy="187" rx="86" ry="8" fill="#ffdbed"/>
+
+        <!-- bottom tier -->
+        <rect x="26" y="118" width="168" height="68" rx="16" fill="url(#tierA${k})"/>
+        <rect x="26" y="118" width="168" height="18" rx="9" fill="url(#icing${k})"/>
+        <rect x="44" y="128" width="14" height="26" rx="7" fill="url(#icing${k})"/>
+        <rect x="86" y="128" width="14" height="18" rx="7" fill="url(#icing${k})"/>
+        <rect x="128" y="128" width="14" height="30" rx="7" fill="url(#icing${k})"/>
+        <rect x="168" y="128" width="14" height="20" rx="7" fill="url(#icing${k})"/>
+        <circle cx="44" cy="172" r="4" fill="#fff"/><circle cx="70" cy="172" r="4" fill="#ffd9a0"/>
+        <circle cx="96" cy="172" r="4" fill="#fff"/><circle cx="124" cy="172" r="4" fill="#ffd9a0"/>
+        <circle cx="150" cy="172" r="4" fill="#fff"/><circle cx="176" cy="172" r="4" fill="#ffd9a0"/>
+
+        <!-- top tier -->
+        <rect x="58" y="78" width="104" height="46" rx="14" fill="url(#tierB${k})"/>
+        <rect x="58" y="78" width="104" height="16" rx="8" fill="url(#icing${k})"/>
+        <rect x="72" y="86" width="12" height="22" rx="6" fill="url(#icing${k})"/>
+        <rect x="106" y="86" width="12" height="28" rx="6" fill="url(#icing${k})"/>
+        <rect x="140" y="86" width="12" height="18" rx="6" fill="url(#icing${k})"/>
+
+        <!-- candle -->
+        <rect x="104" y="46" width="12" height="34" rx="3" fill="#fff"/>
+        <rect x="104" y="54" width="12" height="4" fill="#ff9ccb"/>
+        <rect x="104" y="62" width="12" height="4" fill="#ff9ccb"/>
+        <rect x="104" y="70" width="12" height="4" fill="#ff9ccb"/>
+        <rect x="109" y="40" width="2" height="7" rx="1" fill="#6b2a4a"/>
+
+        <!-- smoke (only shows after the candle is blown out) -->
+        <path class="smoke" d="M110 40 C104 30 116 24 110 14 C106 8 112 4 110 0" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- flame -->
+        <g class="flame-group">
+            <circle cx="110" cy="26" r="36" fill="url(#glow${k})"/>
+            <g class="flame">
+                <path d="M110 8 C119 20 124 29 118 37 C115 41 105 41 102 37 C96 29 101 20 110 8Z" fill="url(#fire${k})"/>
+                <path d="M110 24 C114 30 115 34 112 37 C110 39 108 39 108 37 C105 34 106 30 110 24Z" fill="#fff5c8" opacity=".9"/>
+            </g>
+        </g>
+    </svg>`;
+}
+
+document.querySelectorAll("[data-cake]").forEach(el => {
+    el.insertAdjacentHTML("afterbegin", cakeSVG(el.dataset.cake));
+});
+
+/* 2d. The pretend QR code on the heart (same pattern every time) */
+(function buildQR(){
+    const N = 11;                       // 11 x 11 squares
+    const grid = $("qrGrid");
+    let seed = 7;
+    const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+
+    // the three square "finder" markers in the corners
+    function finderCell(r, c){
+        const corners = [[0, 0], [0, N - 5], [N - 5, 0]];
+        for (const [fr, fc] of corners){
+            const dr = r - fr, dc = c - fc;
+            if (dr >= 0 && dr < 5 && dc >= 0 && dc < 5){
+                const onEdge = dr === 0 || dr === 4 || dc === 0 || dc === 4;
+                const centre = dr === 2 && dc === 2;
+                return onEdge || centre;        // dark or light
+            }
+        }
+        return null;                            // not part of a marker
+    }
+
+    for (let r = 0; r < N; r++){
+        for (let c = 0; c < N; c++){
+            const cell = document.createElement("span");
+            const marker = finderCell(r, c);
+            const dark = marker !== null ? marker : rand() > 0.48;
+            if (dark) cell.className = "on";
+            grid.appendChild(cell);
+        }
+    }
+})();
+
+/* 2e. Background: rising hearts and twinkling stars */
+(function buildBackground(){
+    if (reduceMotion) return;
+
+    const hearts = $("floaties");
+    const stars = $("sparkles");
+    const heartCount = isSmallScreen ? 8 : 14;
+    const starCount = isSmallScreen ? 14 : 24;
+
+    for (let i = 0; i < heartCount; i++){
+        const h = document.createElement("span");
+        h.className = "floaty";
+        h.textContent = pick(["♥", "♡"]);
+        h.style.setProperty("--x", Math.random() * 100 + "%");
+        h.style.setProperty("--s", 12 + Math.random() * 22 + "px");
+        h.style.setProperty("--o", (0.18 + Math.random() * 0.3).toFixed(2));
+        h.style.setProperty("--d", 14 + Math.random() * 12 + "s");
+        h.style.setProperty("--dl", -Math.random() * 20 + "s");          // negative = already mid-flight
+        h.style.setProperty("--sway", Math.random() * 80 - 40 + "px");
+        hearts.appendChild(h);
+    }
+
+    for (let i = 0; i < starCount; i++){
+        const s = document.createElement("span");
+        s.className = "sparkle";
+        s.textContent = pick(["✦", "✧"]);
+        s.style.setProperty("--x", Math.random() * 100 + "%");
+        s.style.setProperty("--y", Math.random() * 100 + "%");
+        s.style.setProperty("--s", 8 + Math.random() * 14 + "px");
+        s.style.setProperty("--d", 2.5 + Math.random() * 3 + "s");
+        s.style.setProperty("--dl", -Math.random() * 5 + "s");
+        stars.appendChild(s);
+    }
+})();
+
+
+/* ---------- 3. SCREEN NAVIGATION ---------- */
+
+const topbar = $("topbar");
+
+function nextScreen(number){
+    const next = $("screen" + number);
+    if (!next || busy || number === currentNumber) return;
+
+    busy = true;
+
+    // fade the old screen out
+    if (currentNumber){
+        const prev = $("screen" + currentNumber);
+        prev.classList.remove("active");
+        prev.classList.add("leaving");
+        setTimeout(() => prev.classList.remove("leaving"), TRANSITION_MS);
+    }
+
+    // bring the new one in
+    next.classList.add("active");
+    next.scrollTop = 0;
+    next.focus({ preventScroll: true });
+    currentNumber = number;
+
+    document.body.classList.toggle("started", number > 1);
+    topbar.classList.remove("scrolled");
+    updateProgress(number);
+
+    if (number === 8) initLetterReveal();
+    if (number === 10) createConfetti();
+
+    setTimeout(() => { busy = false; }, 500);
+}
+
+function updateProgress(number){
+    $("progressFill").style.setProperty("--p", (number - 1) / (TOTAL - 1));
+    $("stepText").textContent = number + " / " + TOTAL;
+    $("progress").setAttribute("aria-valuenow", number);
+}
+
+// the top bar gets a stronger background once a screen has been scrolled
+screens.forEach(screen => {
+    screen.addEventListener("scroll", () => {
+        topbar.classList.toggle("scrolled", screen.scrollTop > 8);
+    }, { passive: true });
+});
+
+
+/* ---------- 4. MUSIC ---------- */
+
+const music = $("music");
+const musicBtn = $("musicBtn");
+let userPaused = false;
+let musicPlaying = false;
+let youtubePlayer = null;
+let youtubeReady = false;
+let youtubePlayRequested = false;
+
+// The exact YouTube video requested by the user.
+const YOUTUBE_VIDEO_ID = "NzuvdoCIC1w";
+const YOUTUBE_VIDEO_URL = "https://youtu.be/NzuvdoCIC1w";
+
+// YouTube's IFrame API calls this global function when it is ready.
+window.onYouTubeIframeAPIReady = function(){
+    youtubePlayer = new YT.Player("youtubePlayer", {
+        width: "200",
+        height: "200",
+        videoId: YOUTUBE_VIDEO_ID,
+        playerVars: {
+            autoplay: 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            iv_load_policy: 3,
+            loop: 1,
+            playlist: YOUTUBE_VIDEO_ID,
+            playsinline: 1,
+            rel: 0
+        },
+        events: {
+            onReady: function(){
+                youtubeReady = true;
+                if (youtubePlayRequested && !userPaused){
+                    youtubePlayer.playVideo();
+                }
+            },
+            onStateChange: function(event){
+                if (event.data === YT.PlayerState.PLAYING){
+                    musicPlaying = true;
+                    setMusicUI(true);
+                } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED){
+                    musicPlaying = false;
+                    if (!youtubePlayRequested || userPaused) setMusicUI(false);
+                }
+            }
+        }
+    });
+};
+
+function setMusicUI(isOn){
+    document.body.classList.toggle("music-on", isOn);
+    musicBtn.setAttribute("aria-pressed", String(isOn));
+    musicBtn.dataset.tip = isOn ? "Music on" : "Music off";
+}
+
+function startMusic(){
+    if (userPaused) return;
+    youtubePlayRequested = true;
+    if (youtubeReady && youtubePlayer){
+        try {
+            youtubePlayer.playVideo();
+        } catch(e) {
+            console.log("YouTube music could not start:", e);
+        }
+    }
+}
+
+function stopMusic(){
+    youtubePlayRequested = false;
+    musicPlaying = false;
+    if (youtubeReady && youtubePlayer){
+        try { youtubePlayer.pauseVideo(); } catch(e) {}
+    }
+    setMusicUI(false);
+}
+
+function toggleMusic(){
+    if (musicPlaying){
+        userPaused = true;
+        stopMusic();
+    } else {
+        userPaused = false;
+        startMusic();
+    }
+}
+
+// Start from the heart/button/first tap, satisfying browser user-gesture rules.
+document.body.addEventListener("click", () => {
+    if (!userPaused && !musicPlaying) startMusic();
+}, { once: true });
+
+/* ---------- 5. VISUAL EFFECTS ---------- */
+
+const PINKS = ["#ff4fa3", "#ff8cc2", "#ffd1e7", "#ffffff", "#ff207e"];
+const GOLDS = ["#ffd27a", "#ffe9b8", "#ffffff", "#ff9cce"];
+
+// a little burst of hearts / sparkles at a point on the screen
+function burst(x, y, opts = {}){
+    if (reduceMotion) return;
+
+    const count = opts.count || 14;
+    const colors = opts.colors || PINKS;
+    const symbols = opts.symbols || ["♥", "✦", "●"];
+    const spread = opts.spread || 90;
+
+    for (let i = 0; i < count; i++){
+        const p = document.createElement("span");
+        const angle = Math.random() * Math.PI * 2;
+        const dist = spread * (0.45 + Math.random() * 0.75);
+
+        p.className = "particle";
+        p.textContent = pick(symbols);
+        p.style.setProperty("--x", x + "px");
+        p.style.setProperty("--y", y + "px");
+        p.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        p.style.setProperty("--dy", Math.sin(angle) * dist + spread * 0.35 + "px");   // a little "gravity"
+        p.style.setProperty("--rot", Math.random() * 240 - 120 + "deg");
+        p.style.setProperty("--s", 10 + Math.random() * 14 + "px");
+        p.style.setProperty("--c", pick(colors));
+        p.style.setProperty("--t", 0.7 + Math.random() * 0.5 + "s");
+
+        fx.appendChild(p);
+        p.addEventListener("animationend", () => p.remove());
+    }
+}
+
+function burstFrom(element, opts){
+    const r = element.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, opts);
+}
+
+// make a message "bump" when its text changes
+function bump(el){
+    el.classList.remove("bump");
+    void el.offsetWidth;                 // restart the animation
+    el.classList.add("bump");
+}
+
+
+/* ---------- Screen 1: the heart ---------- */
+
+function openSurprise(heart){
+    burstFrom(heart, { count: 22, spread: 120 });
+    nextScreen(2);
+    startMusic();
+}
+
+
+/* ---------- 6. BALLOONS ---------- */
+
+let popped = 0;
+
+function popBalloon(balloon){
+    if (balloon.classList.contains("popped")) return;
+
+    balloon.classList.add("popped");
+    balloon.setAttribute("tabindex", "-1");
+    balloon.setAttribute("aria-hidden", "true");
+
+    const colour = getComputedStyle(balloon).getPropertyValue("--b").trim() || "#ff4fa3";
+    burstFrom(balloon.querySelector(".balloon-body"), { count: 14, colors: [colour, "#ffffff", "#ffd1e7"], spread: 80 });
+
+    popped++;
+
+    const message = $("balloonMessage");
+    message.innerHTML = "💗 You are so special 💗";
+    bump(message);
+
+    document.querySelectorAll(".pop-dots span")[popped - 1].classList.add("on");
+
+    if (popped === 4){
+        $("balloonNext").hidden = false;
+    }
+}
+
+
+/* ---------- 7. CANDLE ---------- */
+
+function blowCandle(){
+    const cake = $("bigCake");
+    if (cake.classList.contains("blown")) return;
+
+    cake.classList.add("blown");
+    cake.removeAttribute("data-primary");          // so Enter now goes to "Continue"
+    cake.removeAttribute("tabindex");
+    cake.removeAttribute("role");
+
+    burstFrom(cake.querySelector(".flame-group"), { count: 20, colors: GOLDS, symbols: ["✦", "●", "♥"], spread: 90 });
+
+    const text = $("blowText");
+    text.innerHTML = "✨ Wish made! Happy Birthday Sista! ✨";
+    bump(text);
+
+    $("wishButton").hidden = false;
+}
+
+
+/* ---------- 8. LETTER ---------- */
+
+function openLetter(){
+    const card = $("tapCard");
+    if (card.classList.contains("opening")) return;
+
+    card.classList.add("opening");
+    burstFrom(card, { count: 18, spread: 110 });
+    setTimeout(() => nextScreen(8), 380);
+}
+
+// paragraphs fade up as they scroll into view inside the letter
+const letter = $("letter");
+const letterWrap = $("letterWrap");
+let letterObserver = null;
+
+function initLetterReveal(){
+    const paragraphs = letter.querySelectorAll("p");
+
+    if (!("IntersectionObserver" in window)){
+        paragraphs.forEach(p => p.classList.add("in"));
+        return;
+    }
+
+    if (letterObserver) letterObserver.disconnect();
+
+    letterObserver = new IntersectionObserver(entries => {
+        let order = 0;
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            entry.target.style.transitionDelay = order * 120 + "ms";
+            entry.target.classList.add("in");
+            letterObserver.unobserve(entry.target);
+            order++;
+        });
+    }, { root: letter, threshold: 0.2 });
+
+    paragraphs.forEach(p => letterObserver.observe(p));
+    updateLetterFade();
+}
+
+// hide the "keep scrolling" fade once the end is reached
+function updateLetterFade(){
+    const atEnd = letter.scrollTop + letter.clientHeight >= letter.scrollHeight - 12;
+    letterWrap.classList.toggle("at-end", atEnd);
+}
+letter.addEventListener("scroll", updateLetterFade, { passive: true });
+
+
+/* ---------- 9. LAST TAP ---------- */
+
+let taps = 0;
+
+function lastTap(event){
+    if (taps >= 3) return;
+    taps++;
+
+    $("tapCount").innerHTML = "Tap " + taps + " / 3 ❤️";
+    document.querySelectorAll(".tap-hearts span")[taps - 1].classList.add("on");
+
+    if (event && event.currentTarget){
+        burstFrom(event.currentTarget, { count: 10 + taps * 4, spread: 70 + taps * 20 });
+    }
+
+    if (taps >= 3){
+        setTimeout(() => nextScreen(10), 600);
+    }
+}
+
+
+/* ---------- 10. CONFETTI ---------- */
+
+function createConfetti(count = 100){
+    if (reduceMotion) return;
+
+    const colors = ["#ff4fa3", "#ffffff", "#ffddf0", "#ff207e", "#ffd1e7", "#ffd27a"];
+
+    for (let i = 0; i < count; i++){
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.width = 6 + Math.random() * 6 + "px";
+        piece.style.height = 10 + Math.random() * 10 + "px";
+        piece.style.background = pick(colors);
+        piece.style.animationDuration = 3.6 + Math.random() * 2.4 + "s";
+        piece.style.animationDelay = Math.random() * 2.5 + "s";
+        piece.style.setProperty("--drift", Math.random() * 160 - 80 + "px");
+        piece.style.setProperty("--spin", 360 + Math.random() * 720 + "deg");
+        if (Math.random() < 0.3) piece.style.borderRadius = "50%";
+
+        fx.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove());
+    }
+
+    // a second, smaller wave a moment later
+    if (count >= 100){
+        setTimeout(() => { if (currentNumber === 10) createConfetti(60); }, 3200);
+    }
+}
+
+
+/* ---------- 11. KEYBOARD, RIPPLE & MOUSE PARALLAX ---------- */
+
+function isVisible(el){ return el.offsetParent !== null; }
+
+// Enter / Space support
+document.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+
+    const target = e.target;
+
+    // real <button>s already handle Enter and Space themselves
+    if (target.matches && target.matches("button")) return;
+
+    // hearts, balloons, the cake… are focusable "buttons" made from <div>s
+    if (target.matches && target.matches('[role="button"]')){
+        e.preventDefault();
+        target.click();
+        return;
+    }
+
+    // Enter anywhere else: press the main action on the current screen
+    if (e.key === "Enter"){
+        const active = document.querySelector(".screen.active");
+        if (!active) return;
+        const main = Array.from(active.querySelectorAll("[data-primary]")).find(isVisible);
+        if (main) main.click();
+    }
+});
+
+// Ripple on buttons
+document.addEventListener("pointerdown", e => {
+    const btn = e.target.closest(".btn");
+    if (!btn || reduceMotion) return;
+
+    const rect = btn.getBoundingClientRect();
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.style.setProperty("--d", Math.max(rect.width, rect.height) * 2 + "px");
+    ripple.style.setProperty("--rx", e.clientX - rect.left + "px");
+    ripple.style.setProperty("--ry", e.clientY - rect.top + "px");
+    btn.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove());
+});
+
+// Gentle mouse parallax (mouse only, never on touch screens)
+(function parallax(){
+    if (reduceMotion) return;
+
+    const root = document.documentElement;
+    const p = { x: 0, y: 0, tx: 0, ty: 0 };
+    let frame = null;
+
+    function tick(){
+        p.x += (p.tx - p.x) * 0.08;
+        p.y += (p.ty - p.y) * 0.08;
+        root.style.setProperty("--mx", p.x.toFixed(3));
+        root.style.setProperty("--my", p.y.toFixed(3));
+
+        const moving = Math.abs(p.tx - p.x) > 0.001 || Math.abs(p.ty - p.y) > 0.001;
+        frame = moving ? requestAnimationFrame(tick) : null;
+    }
+
+    window.addEventListener("pointermove", e => {
+        if (e.pointerType !== "mouse") return;
+        p.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+        p.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+        if (!frame) frame = requestAnimationFrame(tick);
+    }, { passive: true });
+})();
+
+
+/* ---------- START ---------- */
+/* Wait a moment for the fonts so the first screen doesn't jump, then begin. */
+
+(function start(){
+    let started = false;
+    const begin = () => {
+        if (started) return;
+        started = true;
+        nextScreen(1);
+    };
+
+    if (document.fonts && document.fonts.ready){
+        document.fonts.ready.then(begin);
+        setTimeout(begin, 1400);        // safety net if fonts are slow
+    } else {
+        begin();
+    }
+})();
+</script>
+
 </body>
 </html>
