@@ -1,0 +1,531 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFIED
+  CONTACTED
+  FOLLOW_UP
+  INTERESTED
+  MEETING
+  PROPOSAL
+  WON
+  LOST
+  DO_NOT_CONTACT
+}
+
+enum LeadPriority {
+  HOT
+  WARM
+  COLD
+}
+
+enum WebsiteStatus {
+  VERIFIED_MISSING
+  BROKEN
+  OUTDATED
+  BASIC
+  UNVERIFIED
+  PROFESSIONAL
+}
+
+enum JobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum EmailProvider {
+  GMAIL
+  SMTP
+}
+
+enum EmailDraftStatus {
+  DRAFT
+  APPROVED
+  SENT
+  REJECTED
+}
+
+enum EmailDirection {
+  OUTBOUND
+  INBOUND
+}
+
+enum FollowUpStatus {
+  PENDING
+  SENT
+  CANCELLED
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  COMPLETED
+}
+
+model Organization {
+  id           String        @id @default(uuid())
+  name         String
+  slug         String        @unique
+  plan         String        @default("STARTER")
+  settings     Json?         @default("{}")
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  memberships  Membership[]
+  locations    Location[]
+  searchConfigs SearchConfig[]
+  discoveryJobs DiscoveryJob[]
+  placeReferences PlaceReference[]
+  leads        Lead[]
+  leadActivities LeadActivity[]
+  emailAccounts EmailAccount[]
+  emailDrafts  EmailDraft[]
+  emailMessages EmailMessage[]
+  followUps    FollowUp[]
+  suppressions Suppression[]
+  campaigns    Campaign[]
+  auditLogs    AuditLog[]
+
+  @@index([slug])
+}
+
+model User {
+  id             String       @id @default(uuid())
+  email          String       @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  avatarUrl      String?
+  isActive       Boolean      @default(true)
+  lastLoginAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  memberships    Membership[]
+  assignedLeads  Lead[]       @relation("AssignedLeads")
+  leadNotes      LeadNote[]
+  emailAccounts  EmailAccount[]
+  approvedDrafts EmailDraft[] @relation("ApprovedDrafts")
+  auditLogs      AuditLog[]
+
+  @@index([email])
+}
+
+model Membership {
+  id             String       @id @default(uuid())
+  organizationId String
+  userId         String
+  role           UserRole     @default(MEMBER)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model Location {
+  id             String       @id @default(uuid())
+  organizationId String
+  name           String
+  address        String
+  city           String
+  state          String?
+  country        String       @default("United States")
+  latitude       Float?
+  longitude      Float?
+  radiusKm       Float        @default(15.0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  searchConfigs  SearchConfig[]
+
+  @@index([organizationId])
+  @@index([city, country])
+}
+
+model SearchConfig {
+  id             String       @id @default(uuid())
+  organizationId String
+  locationId     String
+  name           String
+  category       String
+  minRating      Float        @default(0.0)
+  minReviews     Int          @default(0)
+  scheduleCron   String?
+  isActive       Boolean      @default(true)
+  lastRunAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  location       Location     @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  discoveryJobs  DiscoveryJob[]
+
+  @@index([organizationId])
+  @@index([locationId])
+  @@index([category])
+}
+
+model DiscoveryJob {
+  id             String       @id @default(uuid())
+  organizationId String
+  searchConfigId String?
+  status         JobStatus    @default(PENDING)
+  totalFound     Int          @default(0)
+  totalProcessed Int          @default(0)
+  totalQualified Int          @default(0)
+  errors         Json?
+  startedAt      DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  searchConfig   SearchConfig? @relation(fields: [searchConfigId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model PlaceReference {
+  id             String       @id @default(uuid())
+  organizationId String
+  placeId        String
+  source         String       @default("GOOGLE_PLACES")
+  name           String
+  address        String
+  latitude       Float?
+  longitude      Float?
+  rawData        Json?
+  retrievedAt    DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads          Lead[]
+
+  @@unique([organizationId, placeId])
+  @@index([organizationId])
+  @@index([placeId])
+}
+
+model Lead {
+  id               String          @id @default(uuid())
+  organizationId   String
+  placeReferenceId String?
+  businessName     String
+  category         String
+  address          String
+  city             String
+  state            String?
+  country          String          @default("United States")
+  phone            String?
+  googleWebsite    String?
+  verifiedWebsite  String?
+  rating           Float?
+  reviewsCount     Int?            @default(0)
+  status           LeadStatus      @default(NEW)
+  priority         LeadPriority    @default(COLD)
+  totalScore       Int             @default(0)
+  assignedToUserId String?
+  customFields     Json?           @default("{}")
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  placeReference   PlaceReference? @relation(fields: [placeReferenceId], references: [id], onDelete: SetNull)
+  assignedTo       User?           @relation("AssignedLeads", fields: [assignedToUserId], references: [id], onDelete: SetNull)
+  contacts         LeadContact[]
+  websiteChecks    WebsiteCheck[]
+  score            LeadScore?
+  notes            LeadNote[]
+  activities       LeadActivity[]
+  emailDrafts      EmailDraft[]
+  emailMessages    EmailMessage[]
+  followUps        FollowUp[]
+  campaignLeads    CampaignLead[]
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, priority])
+  @@index([category])
+  @@index([city])
+}
+
+model LeadContact {
+  id        String   @id @default(uuid())
+  leadId    String
+  name      String
+  role      String?
+  email     String?
+  phone     String?
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([email])
+}
+
+model WebsiteCheck {
+  id              String        @id @default(uuid())
+  leadId          String
+  requestedUrl    String?
+  resolvedUrl     String?
+  domain          String?
+  status          WebsiteStatus @default(UNVERIFIED)
+  httpStatus      Int?
+  sslValid        Boolean?
+  hasCustomDomain Boolean?
+  evidence        Json?
+  checkedAt       DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+
+  lead            Lead          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([status])
+}
+
+model LeadScore {
+  id           String       @id @default(uuid())
+  leadId       String       @unique
+  totalScore   Int          @default(0)
+  priority     LeadPriority @default(COLD)
+  breakdown    Json
+  calculatedAt DateTime     @default(now())
+  createdAt    DateTime     @default(now())
+
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([priority])
+}
+
+model LeadNote {
+  id        String   @id @default(uuid())
+  leadId    String
+  authorId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([authorId])
+}
+
+model LeadActivity {
+  id             String       @id @default(uuid())
+  organizationId String
+  leadId         String
+  actorId        String?
+  type           String
+  description    String
+  metadata       Json?        @default("{}")
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead           Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model EmailAccount {
+  id                   String        @id @default(uuid())
+  organizationId       String
+  userId               String
+  provider             EmailProvider @default(SMTP)
+  emailAddress         String
+  displayName          String?
+  credentialsEncrypted String
+  isDefault            Boolean       @default(false)
+  isActive             Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  organization         Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user                 User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailDrafts          EmailDraft[]
+  emailMessages        EmailMessage[]
+
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model EmailDraft {
+  id             String           @id @default(uuid())
+  organizationId String
+  leadId         String
+  emailAccountId String?
+  subject        String
+  bodyHtml       String
+  bodyText       String
+  status         EmailDraftStatus @default(DRAFT)
+  approvedById   String?
+  approvedAt     DateTime?
+  metadata       Json?            @default("{}")
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead           Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  emailAccount   EmailAccount?    @relation(fields: [emailAccountId], references: [id], onDelete: SetNull)
+  approvedBy     User?            @relation("ApprovedDrafts", fields: [approvedById], references: [id], onDelete: SetNull)
+  emailMessages  EmailMessage[]
+  followUps      FollowUp[]
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([status])
+}
+
+model EmailMessage {
+  id             String         @id @default(uuid())
+  organizationId String
+  leadId         String
+  emailDraftId   String?
+  emailAccountId String
+  messageId      String?
+  threadId       String?
+  direction      EmailDirection @default(OUTBOUND)
+  fromEmail      String
+  toEmail        String
+  subject        String
+  bodyHtml       String
+  bodyText       String
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  openedAt       DateTime?
+  repliedAt      DateTime?
+  bouncedAt      DateTime?
+  createdAt      DateTime       @default(now())
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead           Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  emailDraft     EmailDraft?    @relation(fields: [emailDraftId], references: [id], onDelete: SetNull)
+  emailAccount   EmailAccount   @relation(fields: [emailAccountId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([threadId])
+  @@index([toEmail])
+}
+
+model FollowUp {
+  id             String         @id @default(uuid())
+  organizationId String
+  leadId         String
+  emailDraftId   String?
+  scheduledAt    DateTime
+  stepNumber     Int            @default(1)
+  status         FollowUpStatus @default(PENDING)
+  cancelReason   String?
+  sentAt         DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead           Lead           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  emailDraft     EmailDraft?    @relation(fields: [emailDraftId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([scheduledAt, status])
+}
+
+model Suppression {
+  id             String       @id @default(uuid())
+  organizationId String
+  email          String?
+  domain         String?
+  reason         String       @default("UNSUBSCRIBED")
+  createdAt      DateTime     @default(now())
+
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([email])
+  @@index([domain])
+}
+
+model Campaign {
+  id             String         @id @default(uuid())
+  organizationId String
+  name           String
+  description    String?
+  status         CampaignStatus @default(DRAFT)
+  settings       Json?          @default("{}")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaignLeads  CampaignLead[]
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+model CampaignLead {
+  id         String   @id @default(uuid())
+  campaignId String
+  leadId     String
+  status     String   @default("ENROLLED")
+  addedAt    DateTime @default(now())
+
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, leadId])
+  @@index([campaignId])
+  @@index([leadId])
+}
+
+model AuditLog {
+  id             String        @id @default(uuid())
+  organizationId String?
+  userId         String?
+  action         String
+  entityType     String
+  entityId       String?
+  ipAddress      String?
+  userAgent      String?
+  details        Json?         @default("{}")
+  createdAt      DateTime      @default(now())
+
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
