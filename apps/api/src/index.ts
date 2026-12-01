@@ -1,3 +1,4 @@
+import express from 'express';
 import { createApp } from './app.js';
 import { env, validateProductionEnv } from './config/env.js';
 import { prisma } from '@leadfinder/database';
@@ -6,10 +7,26 @@ const envCheck = validateProductionEnv(env);
 if (!envCheck.valid) {
   console.error('❌ Production environment validation failed:');
   envCheck.errors.forEach((e) => console.error(`   - ${e}`));
-  process.exit(1);
+  if (!process.env.VERCEL) {
+    process.exit(1);
+  }
 }
 
-const app = createApp();
+const app = !envCheck.valid && process.env.VERCEL
+  ? (() => {
+      const fallback = express();
+      fallback.use((_req, res) => {
+        res.status(500).json({
+          success: false,
+          error: {
+            code: 'ENV_CONFIG_ERROR',
+            message: `Vercel Environment Variables missing/invalid: ${envCheck.errors.join('; ')}`,
+          },
+        });
+      });
+      return fallback;
+    })()
+  : createApp();
 
 if (!process.env.VERCEL) {
   const server = app.listen(env.PORT, () => {
