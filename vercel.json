@@ -1,0 +1,30 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": "apps/api",
+      "framework": "express",
+      "buildCommand": "cd ../.. && npm --workspace=@leadfinder/database run generate && npm --workspace=@leadfinder/shared run build && npm --workspace=@leadfinder/config run build && npm --workspace=@leadfinder/database run build && npm --workspace=@leadfinder/api run build"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "vite",
+      "buildCommand": "cd ../.. && npm --workspace=@leadfinder/shared run build && npm --workspace=@leadfinder/web run build",
+      "outputDirectory": "dist"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}
