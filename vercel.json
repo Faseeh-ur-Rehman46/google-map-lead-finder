@@ -4,6 +4,7 @@
     "api": {
       "root": "apps/api",
       "framework": "express",
+      "entrypoint": "src/index.ts",
       "buildCommand": "cd ../.. && npm --workspace=@leadfinder/database run generate && npm --workspace=@leadfinder/shared run build && npm --workspace=@leadfinder/config run build && npm --workspace=@leadfinder/database run build && npm --workspace=@leadfinder/api run build"
     },
     "web": {
