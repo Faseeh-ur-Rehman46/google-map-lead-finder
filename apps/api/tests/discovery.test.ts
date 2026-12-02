@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/create-app.js';
 import { getPlacesProvider } from '../src/modules/places/places.factory.js';
 import { MockPlacesProvider } from '../src/modules/places/mock-places.provider.js';
 import { GooglePlacesNewProvider } from '../src/modules/places/google-places.provider.js';

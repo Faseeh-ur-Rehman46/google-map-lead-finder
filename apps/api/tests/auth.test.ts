@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/create-app.js';
 import { generateAccessToken, verifyAccessToken } from '../src/utils/jwt.util.js';
 import { hashPassword, verifyPassword } from '../src/utils/password.util.js';
 import { USER_ROLE } from '@leadfinder/shared';

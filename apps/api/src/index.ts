@@ -1,5 +1,5 @@
 import express from 'express';
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { env, validateProductionEnv } from './config/env.js';
 import { prisma } from '@leadfinder/database';
 
