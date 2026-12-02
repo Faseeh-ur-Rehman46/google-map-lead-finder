@@ -173,6 +173,26 @@ export const LeadsCrmPage: React.FC = () => {
     }
   };
 
+  const handleDemoPitch = async (e: React.MouseEvent, leadId: string) => {
+    e.stopPropagation();
+    try {
+      const res = await apiClient<any>('/demo-sites/pitch', {
+        method: 'POST',
+        body: JSON.stringify({ leadId, autoSend: false }),
+      });
+      if (res.success && res.data?.demoUrl) {
+        window.open(res.data.demoUrl, '_blank', 'noreferrer');
+        showToast(
+          'success',
+          'Demo Website + Pitch Ready',
+          'Demo site opened in a new tab and your 5-minute meeting email draft is ready in Email Center.'
+        );
+      }
+    } catch (err: any) {
+      showToast('error', 'Demo Pitch Failed', err.message);
+    }
+  };
+
   const handleExportCsv = () => {
     const token = localStorage.getItem('leadfinder_token');
     const queryParams = new URLSearchParams();
@@ -435,7 +455,14 @@ export const LeadsCrmPage: React.FC = () => {
                           {lead.status.replace(/_/g, ' ')}
                         </Badge>
                       </td>
-                      <td className="p-3 text-right">
+                      <td className="p-3 text-right whitespace-nowrap space-x-3">
+                        <button
+                          type="button"
+                          onClick={(e) => handleDemoPitch(e, lead.id)}
+                          className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline text-xs"
+                        >
+                          Demo + Pitch
+                        </button>
                         <button className="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline text-xs">
                           Inspect →
                         </button>

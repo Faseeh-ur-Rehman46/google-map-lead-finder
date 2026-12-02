@@ -9,6 +9,7 @@ import {
   PlaceSearchResponse,
 } from '@leadfinder/shared';
 import { getPlacesProvider } from '../places/places.factory.js';
+import { enrichPlaces } from '../places/place-enrichment.service.js';
 import { NotFoundError, BadRequestError } from '../../utils/errors.util.js';
 
 export class DiscoveryService {
@@ -70,7 +71,9 @@ export class DiscoveryService {
       // In dev/test when DB is disconnected, proceed with places
     }
 
-    const enrichedPlaces: PlaceResult[] = searchResponse.places.map((place) => ({
+    const enrichedWithContacts = await enrichPlaces(searchResponse.places);
+
+    const enrichedPlaces: PlaceResult[] = enrichedWithContacts.map((place) => ({
       ...place,
       isExistingLead: existingSet.has(place.placeId),
     }));
@@ -139,7 +142,7 @@ export class DiscoveryService {
         const priority =
           initialScore >= 80 ? LeadPriority.HOT : initialScore >= 50 ? LeadPriority.WARM : LeadPriority.COLD;
 
-        await tx.lead.create({
+        const createdLead = await tx.lead.create({
           data: {
             organizationId,
             placeReferenceId: placeRef.id,
@@ -158,6 +161,19 @@ export class DiscoveryService {
             totalScore: Math.min(initialScore, 100),
           },
         });
+
+        if (place.email || place.nationalPhoneNumber) {
+          await tx.leadContact.create({
+            data: {
+              leadId: createdLead.id,
+              name: place.name,
+              role: 'Business Contact',
+              email: place.email || null,
+              phone: place.nationalPhoneNumber || null,
+              isPrimary: true,
+            },
+          });
+        }
       });
 
       importedCount++;

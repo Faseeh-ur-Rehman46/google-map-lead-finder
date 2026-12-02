@@ -102,6 +102,8 @@ export class GeoapifyPlacesProvider implements IPlacesProvider {
         p.website || p.contact?.website || raw.website || raw['contact:website'] || undefined;
       const phone =
         p.contact?.phone || raw.phone || raw['contact:phone'] || raw['phone:mobile'] || undefined;
+      const email =
+        p.contact?.email || raw.email || raw['contact:email'] || undefined;
 
       return {
         placeId: `geoapify_${p.place_id}`,
@@ -116,6 +118,7 @@ export class GeoapifyPlacesProvider implements IPlacesProvider {
         reviewsCount: 0,
         googleWebsite: website,
         nationalPhoneNumber: phone,
+        email,
         types: p.categories || [],
         businessStatus: 'OPERATIONAL',
       };

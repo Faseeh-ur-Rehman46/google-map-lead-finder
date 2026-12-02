@@ -89,6 +89,7 @@ export const importPlacesSchema = z.object({
       reviewsCount: z.number().optional(),
       googleWebsite: z.string().nullable().optional(),
       nationalPhoneNumber: z.string().nullable().optional(),
+      email: z.string().nullable().optional(),
     })
   ).min(1, 'At least one place must be provided for import'),
 });

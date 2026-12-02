@@ -136,6 +136,7 @@ export const LeadDiscoveryPage: React.FC = () => {
         reviewsCount: p.reviewsCount,
         googleWebsite: p.googleWebsite,
         nationalPhoneNumber: p.nationalPhoneNumber,
+        email: p.email,
       }));
 
     try {
@@ -472,16 +473,26 @@ export const LeadDiscoveryPage: React.FC = () => {
                           <td className="p-3 text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             <div className="flex flex-col gap-1">
                               <span>{place.nationalPhoneNumber || '—'}</span>
-                              <a
-                                href={`https://www.google.com/search?q=${encodeURIComponent(
-                                  `${place.name} ${place.city || ''} phone email`
-                                )}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
-                              >
-                                <ExternalLink className="w-2.5 h-2.5" /> Find Phone / Email
-                              </a>
+                              {place.email ? (
+                                <a
+                                  href={`mailto:${place.email}`}
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 hover:underline max-w-[160px] truncate"
+                                  title={place.email}
+                                >
+                                  {place.email}
+                                </a>
+                              ) : (
+                                <a
+                                  href={`https://www.google.com/search?q=${encodeURIComponent(
+                                    `${place.name} ${place.city || ''} email`
+                                  )}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                                >
+                                  <ExternalLink className="w-2.5 h-2.5" /> Find Email
+                                </a>
+                              )}
                             </div>
                           </td>
                           <td className="p-3 whitespace-nowrap">

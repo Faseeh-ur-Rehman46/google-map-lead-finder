@@ -19,6 +19,7 @@ import { followUpRoutes } from './modules/followups/followup.routes.js';
 import { campaignRoutes } from './modules/campaigns/campaign.routes.js';
 import { analyticsRoutes } from './modules/analytics/analytics.routes.js';
 import { auditRoutes } from './modules/audit/audit.routes.js';
+import { demoSiteRoutes } from './modules/demo-site/demo-site.routes.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { requestIdMiddleware } from './middlewares/request-id.middleware.js';
 import { apiRateLimiter, authRateLimiter } from './middlewares/rate-limit.middleware.js';
@@ -90,6 +91,7 @@ export function createApp() {
   app.use(`${apiPrefix}/campaigns`, campaignRoutes);
   app.use(`${apiPrefix}/analytics`, analyticsRoutes);
   app.use(`${apiPrefix}/audit-logs`, auditRoutes);
+  app.use(`${apiPrefix}/demo-sites`, demoSiteRoutes);
 
   // 404 handler
   app.use((_req, _res, next) => {

@@ -70,6 +70,7 @@ export interface PlaceResult {
   reviewsCount?: number;
   googleWebsite?: string;
   nationalPhoneNumber?: string;
+  email?: string;
   types?: string[];
   businessStatus?: string;
   isExistingLead?: boolean;
