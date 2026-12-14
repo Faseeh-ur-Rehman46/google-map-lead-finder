@@ -28,9 +28,9 @@ export const LeadDiscoveryPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string>(BUSINESS_CATEGORIES[0]);
   const [locationName, setLocationName] = useState('Dallas, TX');
   const [radiusKm, setRadiusKm] = useState(15);
-  const [minRating, setMinRating] = useState(4.0);
-  const [maxRating, setMaxRating] = useState(5.0);
-  const [minReviews, setMinReviews] = useState(10);
+  const [minRating, setMinRating] = useState(1.5);
+  const [maxRating, setMaxRating] = useState(3.8);
+  const [minReviews, setMinReviews] = useState(3);
   const [locations, setLocations] = useState<any[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
 

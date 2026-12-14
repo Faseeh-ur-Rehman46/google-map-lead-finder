@@ -1,6 +1,7 @@
 import { IPlacesProvider } from './places.interface.js';
 import { PlaceSearchParams, PlaceSearchResponse, PlaceResult } from '@leadfinder/shared';
 import { AppError } from '../../utils/errors.util.js';
+import { GeoapifyPlacesProvider } from './geoapify-places.provider.js';
 
 const SERPER_MAPS_URL = 'https://google.serper.dev/maps';
 
@@ -59,11 +60,11 @@ export class SerperPlacesProvider implements IPlacesProvider {
         : undefined;
 
     const queries = [baseQuery];
-    if (params.maxRating !== undefined && params.maxRating < 4.2 && params.category && params.address) {
-      // Broaden search terms so Google Maps surfaces lower-rated local listings too
+    if (params.maxRating !== undefined && params.maxRating < 4.0 && params.category && params.address) {
+      // Broaden search terms AND pull unranked Geoapify businesses to surface lower-rated places
       queries.push(
         `cheap ${params.category} in ${params.address}`,
-        `24 hour ${params.category} in ${params.address}`,
+        `fast ${params.category} in ${params.address}`,
         `${params.category} near ${params.address}`
       );
     }
@@ -80,6 +81,44 @@ export class SerperPlacesProvider implements IPlacesProvider {
           seenIds.add(key);
           rawPlaces.push(p);
         }
+      }
+    }
+
+    // When targeting low-rated businesses (< 4.0) and Geoapify is configured, fetch unranked local businesses
+    // from Geoapify and look up their real Google Maps rating/reviews via Serper
+    if (params.maxRating !== undefined && params.maxRating < 4.0 && process.env.GEOAPIFY_API_KEY) {
+      try {
+        const geo = new GeoapifyPlacesProvider(process.env.GEOAPIFY_API_KEY);
+        const geoRes = await geo.searchByText({
+          category: params.category,
+          address: params.address,
+          location: params.location,
+          pageSize: 20,
+        });
+        const existingNames = new Set(rawPlaces.map((p) => (p.title || '').toLowerCase()));
+        const candidates = geoRes.places
+          .filter((gp) => !existingNames.has(gp.name.toLowerCase()))
+          .slice(0, 15);
+
+        const lookups = await Promise.all(
+          candidates.map((gp) =>
+            this.fetchSerperQuery(`${gp.name} ${params.address || ''}`.trim(), ll)
+              .then((arr) => arr[0] || null)
+              .catch(() => null)
+          )
+        );
+
+        for (const match of lookups) {
+          if (match) {
+            const key = String(match.placeId || match.cid || `${match.title}_${match.address}`);
+            if (!seenIds.has(key)) {
+              seenIds.add(key);
+              rawPlaces.push(match);
+            }
+          }
+        }
+      } catch {
+        // Ignore Geoapify fallback errors gracefully
       }
     }
 
