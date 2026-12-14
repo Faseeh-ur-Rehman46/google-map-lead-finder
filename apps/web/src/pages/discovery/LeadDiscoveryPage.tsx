@@ -19,6 +19,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../..
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { LocationAutocomplete } from '../../components/ui/LocationAutocomplete';
 import { BUSINESS_CATEGORIES, PlaceResult, PlaceSearchResponse } from '@leadfinder/shared';
 import { useToast } from '../../contexts/ToastContext';
 import { apiClient } from '../../lib/api';
@@ -282,17 +283,13 @@ export const LeadDiscoveryPage: React.FC = () => {
                     <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
                       Target City / Address / Zip
                     </label>
-                    <div className="relative">
-                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        type="text"
-                        value={locationName}
-                        onChange={(e) => setLocationName(e.target.value)}
-                        placeholder="e.g. Dallas, TX or 75201"
-                        required
-                        className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      />
-                    </div>
+                    <LocationAutocomplete
+                      value={locationName}
+                      onChange={setLocationName}
+                      savedLocations={locations}
+                      placeholder="Click to pick a country/city or type any location..."
+                      required
+                    />
                   </div>
                 )}
 
