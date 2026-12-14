@@ -28,12 +28,9 @@ export class SerperPlacesProvider implements IPlacesProvider {
     this.apiKey = apiKey;
   }
 
-  async searchByText(params: PlaceSearchParams): Promise<PlaceSearchResponse> {
-    const query = params.query || `${params.category || 'businesses'} in ${params.address || 'Dallas, TX'}`;
+  private async fetchSerperQuery(query: string, ll?: string): Promise<any[]> {
     const body: Record<string, any> = { q: query };
-    if (params.location?.latitude && params.location?.longitude) {
-      body.ll = `@${params.location.latitude},${params.location.longitude},14z`;
-    }
+    if (ll) body.ll = ll;
 
     const res = await fetch(SERPER_MAPS_URL, {
       method: 'POST',
@@ -51,9 +48,42 @@ export class SerperPlacesProvider implements IPlacesProvider {
     }
 
     const data: any = await res.json();
-    const rawPlaces: any[] = data.places || [];
+    return data.places || [];
+  }
 
-    const places: PlaceResult[] = rawPlaces
+  async searchByText(params: PlaceSearchParams): Promise<PlaceSearchResponse> {
+    const baseQuery = params.query || `${params.category || 'businesses'} in ${params.address || 'Dallas, TX'}`;
+    const ll =
+      params.location?.latitude && params.location?.longitude
+        ? `@${params.location.latitude},${params.location.longitude},14z`
+        : undefined;
+
+    const queries = [baseQuery];
+    if (params.maxRating !== undefined && params.maxRating < 4.2 && params.category && params.address) {
+      // Broaden search terms so Google Maps surfaces lower-rated local listings too
+      queries.push(
+        `cheap ${params.category} in ${params.address}`,
+        `24 hour ${params.category} in ${params.address}`,
+        `${params.category} near ${params.address}`
+      );
+    }
+
+    const batches = await Promise.all(
+      queries.map((q) => this.fetchSerperQuery(q, ll).catch(() => []))
+    );
+    const seenIds = new Set<string>();
+    const rawPlaces: any[] = [];
+    for (const batch of batches) {
+      for (const p of batch) {
+        const key = String(p.placeId || p.cid || `${p.title}_${p.address}`);
+        if (!seenIds.has(key)) {
+          seenIds.add(key);
+          rawPlaces.push(p);
+        }
+      }
+    }
+
+    let places: PlaceResult[] = rawPlaces
       .map((p: any, idx: number): PlaceResult => {
         const parsedLoc = parseCityState(p.address);
         return {
@@ -74,10 +104,15 @@ export class SerperPlacesProvider implements IPlacesProvider {
         };
       })
       .filter((place) => {
-        if (params.minRating && (place.rating || 0) < params.minRating) return false;
+        if (params.minRating && (place.rating ?? 0) < params.minRating) return false;
+        if (params.maxRating !== undefined && (place.rating ?? 0) > params.maxRating) return false;
         if (params.minReviews && (place.reviewsCount || 0) < params.minReviews) return false;
         return true;
       });
+
+    if (params.maxRating !== undefined) {
+      places = places.sort((a, b) => (a.rating ?? 5) - (b.rating ?? 5));
+    }
 
     return {
       places,

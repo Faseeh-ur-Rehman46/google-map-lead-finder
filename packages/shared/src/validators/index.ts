@@ -59,6 +59,7 @@ export const discoverySearchQuerySchema = z.object({
   longitude: z.coerce.number().min(-180).max(180).optional(),
   radiusKm: z.coerce.number().min(1).max(100).default(15),
   minRating: z.coerce.number().min(0).max(5).default(0),
+  maxRating: z.coerce.number().min(0).max(5).optional(),
   minReviews: z.coerce.number().int().min(0).default(0),
 });
 

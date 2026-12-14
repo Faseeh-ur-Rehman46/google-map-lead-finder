@@ -51,6 +51,7 @@ export class DiscoveryService {
       address: locationAddress,
       location: locationCoords,
       minRating: params.minRating,
+      maxRating: params.maxRating,
       minReviews: params.minReviews,
     });
 

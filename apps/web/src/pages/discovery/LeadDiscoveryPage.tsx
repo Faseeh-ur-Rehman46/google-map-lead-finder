@@ -29,6 +29,7 @@ export const LeadDiscoveryPage: React.FC = () => {
   const [locationName, setLocationName] = useState('Dallas, TX');
   const [radiusKm, setRadiusKm] = useState(15);
   const [minRating, setMinRating] = useState(4.0);
+  const [maxRating, setMaxRating] = useState(5.0);
   const [minReviews, setMinReviews] = useState(10);
   const [locations, setLocations] = useState<any[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
@@ -72,6 +73,7 @@ export const LeadDiscoveryPage: React.FC = () => {
           locationId: selectedLocationId || undefined,
           radiusKm,
           minRating,
+          maxRating,
           minReviews,
         }),
       });
@@ -180,6 +182,7 @@ export const LeadDiscoveryPage: React.FC = () => {
           locationId: selectedLocationId || undefined,
           radiusKm,
           minRating,
+          maxRating,
           minReviews,
         }),
       });
@@ -309,9 +312,9 @@ export const LeadDiscoveryPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-3 gap-2 pt-1">
                   <div>
-                    <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                    <label className="block text-[11px] font-semibold mb-1 text-slate-700 dark:text-slate-300">
                       Min Rating
                     </label>
                     <input
@@ -320,20 +323,34 @@ export const LeadDiscoveryPage: React.FC = () => {
                       min="0"
                       max="5"
                       value={minRating}
-                      onChange={(e) => setMinRating(parseFloat(e.target.value))}
+                      onChange={(e) => setMinRating(parseFloat(e.target.value) || 0)}
                       className="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                    <label className="block text-[11px] font-semibold mb-1 text-slate-700 dark:text-slate-300">
+                      Max Rating
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="5"
+                      value={maxRating}
+                      onChange={(e) => setMaxRating(parseFloat(e.target.value) || 5)}
+                      className="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold mb-1 text-slate-700 dark:text-slate-300">
                       Min Reviews
                     </label>
                     <input
                       type="number"
                       min="0"
-                      max="1000"
+                      max="10000"
                       value={minReviews}
-                      onChange={(e) => setMinReviews(parseInt(e.target.value, 10))}
+                      onChange={(e) => setMinReviews(parseInt(e.target.value, 10) || 0)}
                       className="w-full text-xs p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100"
                     />
                   </div>
