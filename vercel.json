@@ -21,7 +21,17 @@
       }
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/assets/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\..*).*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
       "destination": {
         "service": "web"
       }
