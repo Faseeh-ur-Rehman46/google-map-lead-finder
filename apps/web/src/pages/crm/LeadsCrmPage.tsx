@@ -397,6 +397,17 @@ export const LeadsCrmPage: React.FC = () => {
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs">
                           {lead.address}
                         </div>
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                            `${lead.businessName} ${lead.address || ''}`.trim()
+                          )}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline mt-0.5"
+                        >
+                          Google Maps ↗
+                        </a>
                       </td>
                       <td className="p-3">
                         <Badge variant="slate" size="sm">

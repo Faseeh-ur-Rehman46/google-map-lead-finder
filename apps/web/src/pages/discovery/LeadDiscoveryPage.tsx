@@ -437,8 +437,24 @@ export const LeadDiscoveryPage: React.FC = () => {
                             <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-xs">
                               {place.formattedAddress}
                             </div>
-                            <div className="text-[9px] font-mono text-slate-400 mt-0.5">
-                              Place ID: {place.placeId.slice(0, 16)}...
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <span className="text-[9px] font-mono text-slate-400">
+                                Place ID: {place.placeId.slice(0, 16)}...
+                              </span>
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                                  `${place.name} ${place.formattedAddress || ''}`.trim()
+                                )}${
+                                  place.placeId && !place.placeId.startsWith('geoapify_') && !place.placeId.startsWith('serper_') && !place.placeId.startsWith('mock_')
+                                    ? `&query_place_id=${encodeURIComponent(place.placeId)}`
+                                    : ''
+                                }`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+                              >
+                                <MapPin className="w-2.5 h-2.5" /> Google Maps
+                              </a>
                             </div>
                           </td>
                           <td className="p-3 whitespace-nowrap">
