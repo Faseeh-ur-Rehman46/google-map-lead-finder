@@ -122,7 +122,7 @@ export class SerperPlacesProvider implements IPlacesProvider {
       }
     }
 
-    let places: PlaceResult[] = rawPlaces
+    const allMapped: PlaceResult[] = rawPlaces
       .map((p: any, idx: number): PlaceResult => {
         const parsedLoc = parseCityState(p.address);
         return {
@@ -144,19 +144,30 @@ export class SerperPlacesProvider implements IPlacesProvider {
       })
       .filter((place) => {
         if (params.minRating && (place.rating ?? 0) < params.minRating) return false;
-        if (params.maxRating !== undefined && (place.rating ?? 0) > params.maxRating) return false;
         if (params.minReviews && (place.reviewsCount || 0) < params.minReviews) return false;
         return true;
       });
 
-    if (params.maxRating !== undefined) {
+    let places = allMapped.filter((place) => {
+      if (params.maxRating !== undefined && (place.rating ?? 0) > params.maxRating) return false;
+      return true;
+    });
+
+    let providerLabel = this.name;
+    if (places.length === 0 && params.maxRating !== undefined && allMapped.length > 0) {
+      // If none fell strictly under maxRating, return the lowest-rated businesses found sorted ascending
+      places = [...allMapped]
+        .sort((a, b) => (a.rating ?? 5) - (b.rating ?? 5))
+        .slice(0, 15);
+      providerLabel = `${this.name} — Lowest Rated Available`;
+    } else if (params.maxRating !== undefined) {
       places = places.sort((a, b) => (a.rating ?? 5) - (b.rating ?? 5));
     }
 
     return {
       places,
       totalFound: places.length,
-      provider: this.name,
+      provider: providerLabel,
       mode: 'real',
     };
   }
