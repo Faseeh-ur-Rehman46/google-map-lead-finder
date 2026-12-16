@@ -53,6 +53,7 @@ export class DiscoveryService {
       minRating: params.minRating,
       maxRating: params.maxRating,
       minReviews: params.minReviews,
+      withoutWebsiteOnly: params.withoutWebsiteOnly,
     });
 
     // Check Place ID duplicates against existing PlaceReference in this organization
@@ -73,8 +74,11 @@ export class DiscoveryService {
     }
 
     const enrichedWithContacts = await enrichPlaces(searchResponse.places);
+    const filteredPlaces = params.withoutWebsiteOnly
+      ? enrichedWithContacts.filter((p) => !p.googleWebsite)
+      : enrichedWithContacts;
 
-    const enrichedPlaces: PlaceResult[] = enrichedWithContacts.map((place) => ({
+    const enrichedPlaces: PlaceResult[] = filteredPlaces.map((place) => ({
       ...place,
       isExistingLead: existingSet.has(place.placeId),
     }));

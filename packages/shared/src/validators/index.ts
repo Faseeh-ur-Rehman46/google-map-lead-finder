@@ -61,6 +61,7 @@ export const discoverySearchQuerySchema = z.object({
   minRating: z.coerce.number().min(0).max(5).default(0),
   maxRating: z.coerce.number().min(0).max(5).optional(),
   minReviews: z.coerce.number().int().min(0).default(0),
+  withoutWebsiteOnly: z.coerce.boolean().optional(),
 });
 
 export const startDiscoveryJobSchema = z.object({

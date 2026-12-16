@@ -60,11 +60,15 @@ export class SerperPlacesProvider implements IPlacesProvider {
         : undefined;
 
     const queries = [baseQuery];
-    if (params.maxRating !== undefined && params.maxRating < 4.0 && params.category && params.address) {
-      // Broaden search terms AND pull unranked Geoapify businesses to surface lower-rated places
+    if (
+      (params.withoutWebsiteOnly || (params.maxRating !== undefined && params.maxRating < 4.0)) &&
+      params.category &&
+      params.address
+    ) {
+      // Broaden search terms AND pull unranked Geoapify businesses to surface no-website / lower-rated places
       queries.push(
-        `cheap ${params.category} in ${params.address}`,
-        `fast ${params.category} in ${params.address}`,
+        `small ${params.category} in ${params.address}`,
+        `local ${params.category} in ${params.address}`,
         `${params.category} near ${params.address}`
       );
     }
@@ -84,21 +88,27 @@ export class SerperPlacesProvider implements IPlacesProvider {
       }
     }
 
-    // When targeting low-rated businesses (< 4.0) and Geoapify is configured, fetch unranked local businesses
-    // from Geoapify and look up their real Google Maps rating/reviews via Serper
-    if (params.maxRating !== undefined && params.maxRating < 4.0 && process.env.GEOAPIFY_API_KEY) {
+    // When targeting no-website or low-rated businesses and Geoapify is configured, fetch unranked local businesses
+    // from Geoapify and look up their real Google Maps rating/reviews/website via Serper
+    if (
+      (params.withoutWebsiteOnly || (params.maxRating !== undefined && params.maxRating < 4.0)) &&
+      process.env.GEOAPIFY_API_KEY
+    ) {
       try {
         const geo = new GeoapifyPlacesProvider(process.env.GEOAPIFY_API_KEY);
         const geoRes = await geo.searchByText({
           category: params.category,
           address: params.address,
           location: params.location,
-          pageSize: 20,
+          pageSize: 35,
         });
         const existingNames = new Set(rawPlaces.map((p) => (p.title || '').toLowerCase()));
-        const candidates = geoRes.places
+        const prioritizedGeo = params.withoutWebsiteOnly
+          ? geoRes.places.filter((gp) => !gp.googleWebsite)
+          : geoRes.places;
+        const candidates = prioritizedGeo
           .filter((gp) => !existingNames.has(gp.name.toLowerCase()))
-          .slice(0, 15);
+          .slice(0, 20);
 
         const lookups = await Promise.all(
           candidates.map((gp) =>
@@ -143,6 +153,7 @@ export class SerperPlacesProvider implements IPlacesProvider {
         };
       })
       .filter((place) => {
+        if (params.withoutWebsiteOnly && place.googleWebsite) return false;
         if (params.minRating && (place.rating ?? 0) < params.minRating) return false;
         if (params.minReviews && (place.reviewsCount || 0) < params.minReviews) return false;
         return true;

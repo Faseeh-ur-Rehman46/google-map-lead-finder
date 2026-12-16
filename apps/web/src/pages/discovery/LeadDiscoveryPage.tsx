@@ -29,8 +29,9 @@ export const LeadDiscoveryPage: React.FC = () => {
   const [locationName, setLocationName] = useState('Dallas, TX');
   const [radiusKm, setRadiusKm] = useState(15);
   const [minRating, setMinRating] = useState(1.5);
-  const [maxRating, setMaxRating] = useState(3.8);
+  const [maxRating, setMaxRating] = useState(5.0);
   const [minReviews, setMinReviews] = useState(3);
+  const [withoutWebsiteOnly, setWithoutWebsiteOnly] = useState(true);
   const [locations, setLocations] = useState<any[]>([]);
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
 
@@ -75,6 +76,7 @@ export const LeadDiscoveryPage: React.FC = () => {
           minRating,
           maxRating,
           minReviews,
+          withoutWebsiteOnly,
         }),
       });
 
@@ -184,6 +186,7 @@ export const LeadDiscoveryPage: React.FC = () => {
           minRating,
           maxRating,
           minReviews,
+          withoutWebsiteOnly,
         }),
       });
 
@@ -355,6 +358,23 @@ export const LeadDiscoveryPage: React.FC = () => {
                     />
                   </div>
                 </div>
+
+                <label className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 cursor-pointer">
+                  <div>
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                      Only Without Website
+                    </div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                      Target businesses missing a website
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={withoutWebsiteOnly}
+                    onChange={(e) => setWithoutWebsiteOnly(e.target.checked)}
+                    className="w-4 h-4 rounded accent-indigo-600 cursor-pointer"
+                  />
+                </label>
 
                 <div className="pt-2 space-y-2">
                   <Button type="submit" isLoading={isSearching} className="w-full">

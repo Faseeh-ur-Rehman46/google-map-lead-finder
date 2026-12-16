@@ -88,6 +88,7 @@ export interface PlaceSearchParams {
   minRating?: number;
   maxRating?: number;
   minReviews?: number;
+  withoutWebsiteOnly?: boolean;
   pageToken?: string;
   pageSize?: number;
 }
